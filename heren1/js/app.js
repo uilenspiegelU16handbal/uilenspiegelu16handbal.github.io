@@ -31,7 +31,14 @@ import { xpRanglijstView } from './views/xp.js';
 import { ploegstatsView } from './views/ploegstats.js';
 import { IS_TEST } from './omgeving.js';
 
-export const sessie = { user: null, rol: null, watcher: false };
+export const sessie = { user: null, rol: null, watcher: false, beidePloegen: false };
+
+// Accounts die altijd tussen U16 en Heren 1 mogen wisselen (SHA-256 van het e-mailadres, geen adres in de code)
+const BEIDE_PLOEGEN = ['185b3fd4c6a34b6dd92bb522afe3720e9fffbe2bd198fe48266ef29a6d823a83'];
+async function emailHash(email) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode((email || '').trim().toLowerCase()));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
 
 const mag = pad => routeMag(PLOEG, pad);
 const linkMag = ([h]) => routeMag(PLOEG, h);
@@ -41,11 +48,11 @@ function wisselLink() {
   if (sessie.rol !== 'trainer') return null;
   const test = IS_TEST ? '/test/' : '/';
   if (PLOEG.id === 'heren1') return [test, '⇄ ' + PLOEGEN.u16.kort];
-  return localStorage.getItem(PLOEGEN.heren1.opslagSleutel) ? [test + 'heren1/', '⇄ ' + PLOEGEN.heren1.kort] : null;
+  return sessie.beidePloegen || localStorage.getItem(PLOEGEN.heren1.opslagSleutel) ? [test + 'heren1/', '⇄ ' + PLOEGEN.heren1.kort] : null;
 }
 
 // Versie van de site (zichtbaar onderaan in "Meer"), handig om te zien of een gsm de nieuwste versie heeft
-export const VERSIE = '2026-11-28.11';
+export const VERSIE = '2026-11-29.1';
 
 document.title = (IS_TEST ? 'TEST · ' : '') + PLOEGNAAM;
 if (IS_TEST) document.body.classList.add('testversie');
@@ -269,6 +276,7 @@ async function laadRol() {
     .catch(() => q(sb.from('profiles').select('role').eq('id', sessie.user.id).maybeSingle()));
   sessie.rol = p?.role === 'watcher' ? 'speler' : (p?.role || 'speler');
   sessie.watcher = p?.role === 'watcher' || !!p?.kan_watchen;
+  sessie.beidePloegen = await emailHash(sessie.user.email).then(h => BEIDE_PLOEGEN.includes(h)).catch(() => false);
 }
 
 async function route() {
