@@ -1,0 +1,34 @@
+name: Databases wakker houden
+
+# Supabase (gratis plan) pauzeert een project na 7 dagen zonder verkeer.
+# Elke 2 dagen sturen we een klein verzoek naar beide databases (alleen de publieke sleutel, leest niets).
+on:
+  schedule:
+    - cron: '17 5 */2 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ploeg: U16
+            url: https://iuustgpdfohywxyyfmys.supabase.co
+            key: sb_publishable_fBhqEW10hCXuCQ5JFWjlrw_Ht6N7v7j
+          - ploeg: Heren 1
+            url: https://zraaxfpqjnugfvvrtsuu.supabase.co
+            key: sb_publishable_BiEfnFRE20TYUxUf3FB6Ww_Ana8NT1P
+    steps:
+      - name: Ping ${{ matrix.ploeg }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "apikey: ${{ matrix.key }}" \
+            "${{ matrix.url }}/rest/v1/profiles?select=id&limit=1")
+          echo "${{ matrix.ploeg }}: HTTP $code"
+          # 2xx/4xx = de database antwoordt (leeg of geweigerd door RLS is prima); 5xx of geen antwoord = probleem
+          [ "$code" -ge 200 ] && [ "$code" -lt 500 ]
