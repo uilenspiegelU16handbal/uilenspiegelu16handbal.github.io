@@ -2460,6 +2460,186 @@
    ],
    "ploeg": "Uilenspiegel U16 VHV R",
    "competitie": "Regionaal"
+  },
+  {
+   "clubee_id": 2850934,
+   "datum": "2026-11-28",
+   "thuis": "Olse Merksem U16 VHV R (U16 M)",
+   "uit": "Uilenspiegel U16 VHV R (U16 M)",
+   "score_thuis": 34,
+   "score_uit": 25,
+   "ploeg": "Uilenspiegel U16 VHV R",
+   "competitie": "Regionaal",
+   "spelers": [
+    {
+     "nr": 2,
+     "initialen": "K V",
+     "gespeeld": 1,
+     "goals": 0,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 4,
+     "initialen": "R P",
+     "gespeeld": 1,
+     "goals": 0,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 5,
+     "initialen": "V J",
+     "gespeeld": 1,
+     "goals": 2,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 6,
+     "initialen": "L D",
+     "gespeeld": 1,
+     "goals": 4,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 7,
+     "initialen": "S V",
+     "gespeeld": 1,
+     "goals": 4,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 8,
+     "initialen": "S E",
+     "gespeeld": 1,
+     "goals": 1,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 9,
+     "initialen": "L L",
+     "gespeeld": 1,
+     "goals": 0,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 10,
+     "initialen": "B V",
+     "gespeeld": 1,
+     "goals": 0,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 11,
+     "initialen": "N L",
+     "gespeeld": 1,
+     "goals": 6,
+     "zeven_m": 1,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 12,
+     "initialen": "R M",
+     "gespeeld": 1,
+     "goals": 3,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 14,
+     "initialen": "W C",
+     "gespeeld": 1,
+     "goals": 2,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 16,
+     "initialen": "R V",
+     "gespeeld": 1,
+     "goals": 1,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 17,
+     "initialen": "V M",
+     "gespeeld": 1,
+     "goals": 2,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 1,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 44,
+     "initialen": "D C",
+     "gespeeld": 1,
+     "goals": 0,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    }
+   ]
   }
  ],
  "kalender": [
@@ -2635,11 +2815,11 @@
    "clubee_id": 2850934,
    "datum": "2026-11-28",
    "uur": "17:30",
-   "status": "gepland",
+   "status": "gespeeld",
    "thuis": "Olse Merksem U16 VHV R (U16 M)",
    "uit": "Uilenspiegel U16 VHV R (U16 M)",
-   "score_thuis": null,
-   "score_uit": null,
+   "score_thuis": 34,
+   "score_uit": 25,
    "ploeg": "Uilenspiegel U16 VHV R",
    "competitie": "Regionaal"
   },
@@ -2718,7 +2898,7 @@
   {
    "clubee_id": 3054145,
    "datum": "2027-02-06",
-   "uur": "17:30",
+   "uur": "15:30",
    "status": "gepland",
    "thuis": "Olse Merksem U16 VHV R (U16 M)",
    "uit": "Uilenspiegel U16 VHV R (U16 M)",
@@ -2790,7 +2970,7 @@
   {
    "clubee_id": 3054153,
    "datum": "2027-03-13",
-   "uur": "17:30",
+   "uur": "11:30",
    "status": "gepland",
    "thuis": "Biobest Sasja U16 VHV R (U16 M/F)",
    "uit": "Uilenspiegel U16 VHV R (U16 M)",
@@ -2884,5 +3064,5 @@
    "competitie": "VHV"
   }
  ],
- "bijgewerkt": "2026-11-27T14:23:24.043Z"
+ "bijgewerkt": "2026-11-29T15:21:40.668Z"
 }

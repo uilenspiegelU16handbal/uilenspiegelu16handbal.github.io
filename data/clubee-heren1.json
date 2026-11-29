@@ -1548,6 +1548,198 @@
      "rood": 0
     }
    ]
+  },
+  {
+   "clubee_id": 2849502,
+   "datum": "2026-11-28",
+   "thuis": "Uilenspiegel D1 M VHV 1 (Senior M)",
+   "uit": "DB Gent D1 M VHV (Senior M)",
+   "score_thuis": 31,
+   "score_uit": 32,
+   "ploeg": "Uilenspiegel D1 M VHV 1",
+   "competitie": "Liga",
+   "spelers": [
+    {
+     "nr": 1,
+     "initialen": "C V B",
+     "gespeeld": 1,
+     "goals": 0,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 8,
+     "initialen": "E B",
+     "gespeeld": 1,
+     "goals": 0,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 13,
+     "initialen": "I K",
+     "gespeeld": 1,
+     "goals": 5,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 2,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 15,
+     "initialen": "N M",
+     "gespeeld": 1,
+     "goals": 4,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 1,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 17,
+     "initialen": "T V O",
+     "gespeeld": 1,
+     "goals": 0,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 23,
+     "initialen": "T B",
+     "gespeeld": 1,
+     "goals": 4,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 24,
+     "initialen": "S V D V",
+     "gespeeld": 1,
+     "goals": 3,
+     "zeven_m": 3,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 28,
+     "initialen": "T B",
+     "gespeeld": 1,
+     "goals": 7,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 29,
+     "initialen": "C G",
+     "gespeeld": 1,
+     "goals": 3,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 38,
+     "initialen": "M G",
+     "gespeeld": 1,
+     "goals": 0,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 49,
+     "initialen": "S C",
+     "gespeeld": 1,
+     "goals": 1,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 50,
+     "initialen": "L J",
+     "gespeeld": 1,
+     "goals": 1,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 71,
+     "initialen": "L M",
+     "gespeeld": 1,
+     "goals": 1,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 77,
+     "initialen": "L L",
+     "gespeeld": 1,
+     "goals": 2,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 85,
+     "initialen": "L M T M D C",
+     "gespeeld": 1,
+     "goals": 0,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    }
+   ]
   }
  ],
  "kalender": [
@@ -1651,11 +1843,11 @@
    "clubee_id": 2849502,
    "datum": "2026-11-28",
    "uur": "19:00",
-   "status": "gepland",
+   "status": "gespeeld",
    "thuis": "Uilenspiegel D1 M VHV 1 (Senior M)",
    "uit": "DB Gent D1 M VHV (Senior M)",
-   "score_thuis": null,
-   "score_uit": null,
+   "score_thuis": 31,
+   "score_uit": 32,
    "ploeg": "Uilenspiegel D1 M VHV 1",
    "competitie": "Liga"
   },
@@ -1816,5 +2008,5 @@
    "competitie": "Liga"
   }
  ],
- "bijgewerkt": "2026-11-27T23:07:05.175Z"
+ "bijgewerkt": "2026-11-29T15:21:45.246Z"
 }
