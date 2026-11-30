@@ -187,3 +187,23 @@ export function ontbrekendeSpelers(rijen, keuzes = {}) {
   return rijen.filter(r => !r.gekozen && keuzes[r.sleutel] !== '')
     .map(r => ({ naam: r.initialen, rugnummer: r.nr }));
 }
+
+// Automatische import (GitHub-taak): alleen wedstrijden die nog niet in de app staan.
+// Al geïmporteerde wedstrijden blijven onaangeroerd (handmatige correcties gaan niet verloren).
+// Spelers die niet automatisch herkend worden (rugnummer + initialen) worden overgeslagen.
+export function planAutoImport(data, spelers, matches) {
+  const r = bouwClubeeImport(data, spelers);
+  const bekend = new Set(matches.map(m => m.clubee_id).filter(x => x != null).map(Number));
+  const nieuw = r.wedstrijden.filter(w => !bekend.has(w.clubee_id));
+  const ids = new Set(nieuw.map(w => w.clubee_id));
+  const koppel = [];
+  for (const w of nieuw) {
+    const zelfde = matches.find(m => m.clubee_id == null && m.datum === w.datum &&
+      (m.tegenstander || '').toLowerCase() === w.tegenstander.toLowerCase() && !koppel.some(k => k.id === m.id));
+    if (zelfde) koppel.push({ id: zelfde.id, clubee_id: w.clubee_id });
+  }
+  const auto = Object.fromEntries(r.spelers.map(s => [s.sleutel, s.gekozen]));
+  const overgeslagen = data.wedstrijden.filter(w => ids.has(w.clubee_id))
+    .flatMap(w => (w.spelers || []).filter(s => !auto[`${s.nr}|${s.initialen}`]).map(s => ({ clubee_id: w.clubee_id, nr: s.nr, initialen: s.initialen })));
+  return { nieuw, koppel, goals: r.goals.filter(g => ids.has(g.clubee_id)), overgeslagen };
+}
