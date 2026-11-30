@@ -2,7 +2,9 @@ name: Clubee-wedstrijden ophalen
 
 on:
   schedule:
-    - cron: '0 6 * * *'   # elke dag om 06:00 UTC
+    - cron: '0 6 * * *'          # elke dag om 06:00 UTC
+    - cron: '0 13-23 * * 0,6'    # in het weekend elk uur (na de matchen)
+    - cron: '0 20-23 * * 5'      # vrijdagavond elk uur
   workflow_dispatch:      # handmatig starten via de Actions-tab
 
 permissions:
