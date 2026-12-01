@@ -59,7 +59,7 @@ const WOORDEN = {
   'Wedstrijd staat er niet bij?': "Le match n'est pas dans la liste ?", 'Datum': 'Date', 'Tegenstander': 'Adversaire', 'Thuis/uit': 'Domicile/extérieur',
   'Thuis': 'Domicile', 'Uit': 'Extérieur', 'Aanmaken en starten': 'Créer et démarrer', 'Bv. Merksplas': 'Ex. Merksplas',
   'Die wedstrijd bestaat al: kies ze in de lijst.': 'Ce match existe déjà : choisis-le dans la liste.',
-  '▶ Start': '▶ Démarrer', '2e helft': '2e mi-temps', 'Schot': 'Tir', 'Tegengoal': 'But encaissé', 'Balverlies': 'Perte de balle',
+  '▶ Start': '▶ Démarrer', '2e helft': '2e mi-temps', 'Schot': 'But', 'GOAL': 'BUT', 'Tegengoal': 'But encaissé', 'Balverlies': 'Perte de balle',
   '↶ Ongedaan': '↶ Annuler', 'Verloop': 'Déroulement', 'Nog niets ingegeven. Start de klok en tik op een knop.': 'Rien encore. Démarre le chrono et appuie sur un bouton.',
   'Redding': 'Arrêt', 'Mis (naast/over/paal)': 'Raté (à côté/au-dessus/poteau)', '(gezien vanuit de schutter)': '(vu du tireur)',
   'Deze wedstrijd bestaat niet (meer).': "Ce match n'existe pas (plus).", 'Wedstrijd': 'Match', 'Deze actie verwijderen?': 'Supprimer cette action ?',

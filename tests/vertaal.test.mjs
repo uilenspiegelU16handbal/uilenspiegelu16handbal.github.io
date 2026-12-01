@@ -19,6 +19,8 @@ test('vertaal: dynamische teksten', () => {
   assert.equal(vertaal('3 gelijk · 2 verloren'), '3 nuls · 2 perdus');
   assert.equal(vertaal('25.4 per match'), '25.4 par match');
   assert.equal(vertaal('za'), 'sa');
+  assert.equal(vertaal('Schot'), 'But');
+  assert.equal(vertaal('GOAL'), 'BUT');
   assert.equal(vertaal('Do'), 'Je');
   assert.equal(vertaal('Seizoen 2026-27'), 'Saison 2026-27');
   assert.equal(vertaal('Donderdag 3 Dec'), 'Jeudi 3 Déc.');
