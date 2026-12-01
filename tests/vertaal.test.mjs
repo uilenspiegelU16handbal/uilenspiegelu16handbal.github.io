@@ -25,5 +25,5 @@ test('vertaal: dynamische teksten', () => {
 });
 
 test('vertaal: namen en onbekende tekst blijven ongewijzigd', () => {
-  for (const t of ['Ilias Kiebooms', '#13 Nils Meyvis', '28 – 22', '', 'FR']) assert.equal(vertaal(t), t);
+  for (const t of ['Cas', 'Ilias Kiebooms', '#13 Nils Meyvis', '28 – 22', '', 'FR']) assert.equal(vertaal(t), t);
 });
