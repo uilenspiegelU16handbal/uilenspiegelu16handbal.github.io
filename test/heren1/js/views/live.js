@@ -1,10 +1,11 @@
 // Live matchwatcher: tijdens de wedstrijd schoten, tegengoals en 2 minuten ingeven.
 import { sb, q } from '../supabase.js';
 import { toon, esc, laden, melding, bijVerlaten } from '../ui.js';
-import { PLOEGNAAM } from '../config.js';
+import { PLOEGNAAM, PLOEG } from '../config.js';
+import { heeftFunctie } from '../lib/ploeg.js';
 import {
   VELDPOSITIES, RESULTATEN, positieNaam, scoreUitEvents, actieveStraffen, formatKlok,
-  klokSeconden, startKlok, pauzeerKlok, volgendeHelft,
+  klokSeconden, startKlok, pauzeerKlok, volgendeHelft, huidigeKeeper,
 } from '../lib/live.js';
 import { sessie } from '../app.js';
 import { leesKlok, bewaarKlok, lokaleEvents, haalVanServer, voegToe, verwijder, synchroniseer, wachtend } from '../live-opslag.js';
@@ -15,7 +16,7 @@ export async function liveView(matchId) {
   laden();
   const [match, spelers] = await Promise.all([
     q(sb.from('matches').select('*').eq('id', matchId).maybeSingle()),
-    q(sb.from('players').select('id, naam, rugnummer').order('rugnummer', { nullsFirst: false }).order('naam')),
+    q(sb.from('players').select('id, naam, rugnummer, positie').order('rugnummer', { nullsFirst: false }).order('naam')),
   ]);
   if (!match) throw new Error('Deze wedstrijd bestaat niet (meer).');
   try { await haalVanServer(matchId); } catch (err) {
@@ -34,6 +35,10 @@ export async function liveView(matchId) {
     sb.rpc('zet_klok', { wedstrijd: matchId, klok }).then(() => {}, () => {});
   };
   let events = lokaleEvents(matchId);
+  // Heren 1: keeper in doel + "Keeper pakt"
+  const metKeeper = heeftFunctie(PLOEG, 'keeperLive');
+  const KEEPER_SLEUTEL = `keeper-${matchId}`;
+  let keeper = huidigeKeeper(events, localStorage.getItem(KEEPER_SLEUTEL));
 
   toon(`<div class="live">
     <a class="terug" href="${sessie.rol !== 'trainer' ? '#/watcher' : `#/wedstrijd/${match.id}`}">← ${sessie.rol !== 'trainer' ? 'Wedstrijden' : 'Wedstrijd'}</a>
@@ -45,13 +50,15 @@ export async function liveView(matchId) {
         <button class="knop tweede klein" id="helftKnop">2e helft</button>
       </div>
       <div id="straffen" class="straffen"></div>
+      ${metKeeper ? '<button class="keeper-keuze" id="keeperKnop"></button>' : ''}
     </section>
     <div class="live-knoppen">
       <button class="live-knop schot" id="kSchot">Schot</button>
-      <button class="live-knop tegen" id="kTegen">Tegengoal</button>
+      ${metKeeper ? '<button class="live-knop keeper" id="kKeeper">🧤 Keeper pakt</button>' : ''}
+      <button class="live-knop tegen" id="kTegen">${metKeeper ? 'Goal tegenstander' : 'Tegengoal'}</button>
       <button class="live-knop straf" id="kStraf">2 min</button>
       <button class="live-knop verlies" id="kVerlies">Balverlies</button>
-      <button class="live-knop terugdraai breed" id="kOngedaan">↶ Ongedaan</button>
+      <button class="live-knop terugdraai${metKeeper ? '' : ' breed'}" id="kOngedaan">↶ Ongedaan</button>
     </div>
     <p class="sync zacht" id="sync"></p>
     <section class="kaart"><h3>Verloop</h3><div id="log"></div></section>
@@ -74,7 +81,8 @@ export async function liveView(matchId) {
   }
 
   function beschrijf(e) {
-    if (e.soort === 'tegengoal') return `<span class="rood">Tegengoal</span>`;
+    if (e.soort === 'tegengoal') return `<span class="rood">Tegengoal</span>${e.player_id ? ` · keeper <b>${esc(kort(spelerVan(e.player_id)))}</b>` : ''}`;
+    if (e.soort === 'redding_keeper') return `🧤 <span class="ok">Redding</span> <b>${esc(kort(spelerVan(e.player_id)))}</b>`;
     if (e.soort === 'twee_min_tegen') return `2 min ${esc(match.tegenstander)}`;
     if (e.soort === 'twee_min') return `2 min <b>${esc(kort(spelerVan(e.player_id)))}</b>`;
     if (e.soort === 'balverlies') return `Balverlies <b>${esc(kort(spelerVan(e.player_id)))}</b>`;
@@ -82,8 +90,14 @@ export async function liveView(matchId) {
     return `<b>${esc(kort(spelerVan(e.player_id)))}</b> · ${esc(positieNaam(e.positie))} → ${res} ${e.doelzone ? ZONE_PIJL[e.doelzone - 1] : ''}`;
   }
 
+  function tekenKeeper() {
+    const k = document.getElementById('keeperKnop');
+    if (k) k.innerHTML = keeper ? `🧤 In doel: <b>${esc(kort(spelerVan(keeper)))}</b> <span class="zacht">wissel</span>` : '🧤 Kies de keeper in doel';
+  }
+
   function tekenAlles() {
     events = lokaleEvents(matchId);
+    tekenKeeper();
     const s = scoreUitEvents(events);
     document.getElementById('score').textContent = `${s.voor} – ${s.tegen}`;
     document.getElementById('log').innerHTML = events.length ? [...events].reverse().map(e => `
@@ -123,8 +137,8 @@ export async function liveView(matchId) {
     koppel();
   }
 
-  function kiesSpeler(titel, extraKnop, klaar) {
-    toonPaneel(titel, `<div class="speler-tegels">${spelers.map(s => `
+  function kiesSpeler(titel, extraKnop, klaar, lijst = spelers) {
+    toonPaneel(titel, `<div class="speler-tegels">${lijst.map(s => `
         <button class="speler-tegel" data-id="${s.id}"><b>${esc(s.rugnummer ?? '?')}</b><span>${esc(s.naam.split(' ')[0])}</span></button>`).join('')}
       ${extraKnop || ''}</div>`, () => {
       paneel.querySelectorAll('[data-id]').forEach(b => b.onclick = () => klaar(b.dataset.id));
@@ -164,7 +178,27 @@ export async function liveView(matchId) {
 
   // ---------- Knoppen ----------
   document.getElementById('kSchot').onclick = schotFlow;
+  // Keeper kiezen: keepers (positie Doelman) eerst
+  const keepersEerst = () => [...spelers].sort((a, b) => Number(/doelman/i.test(b.positie || '')) - Number(/doelman/i.test(a.positie || '')));
+  function kiesKeeper(daarna) {
+    kiesSpeler('Welke keeper staat in doel?', '', id => {
+      keeper = id; localStorage.setItem(KEEPER_SLEUTEL, id);
+      sluit(); tekenKeeper();
+      daarna?.();
+    }, keepersEerst());
+  }
+  // Actie van de tegenstander, gekoppeld aan de keeper in doel (eerst kiezen als er nog geen is)
+  function keeperActie(soort, tekst) {
+    const m = nuKlok();
+    const doe = () => { bewaar({ soort, player_id: keeper, helft: m.helft, seconde: m.seconde }); melding(tekst); };
+    if (metKeeper && !keeper) return kiesKeeper(doe);
+    doe();
+  }
+  document.getElementById('keeperKnop')?.addEventListener('click', () => kiesKeeper());
+  const kk = document.getElementById('kKeeper');
+  if (kk) kk.onclick = () => keeperActie('redding_keeper', 'Redding keeper genoteerd');
   document.getElementById('kTegen').onclick = () => {
+    if (metKeeper) return keeperActie('tegengoal', 'Goal tegenstander genoteerd');
     const m = nuKlok();
     bewaar({ soort: 'tegengoal', helft: m.helft, seconde: m.seconde });
     melding('Tegengoal genoteerd');

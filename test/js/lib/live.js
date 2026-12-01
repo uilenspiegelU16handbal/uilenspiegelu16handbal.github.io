@@ -135,3 +135,25 @@ export function perMatchOverzicht(goals, events, matches = []) {
 // Aantal gebeurtenissen van een soort (optioneel voor één speler)
 export const telSoort = (events, soort, playerId) =>
   events.filter(e => e.soort === soort && (playerId === undefined || e.player_id === playerId)).length;
+
+// Keepers (Heren 1): reddingen en tegengoals per keeper die in doel stond. Zonder keeper -> player_id null.
+export function keeperStats(events) {
+  const per = new Map();
+  for (const e of events) {
+    if (e.soort !== 'redding_keeper' && e.soort !== 'tegengoal') continue;
+    const k = e.player_id ?? null;
+    const r = per.get(k) || { player_id: k, reddingen: 0, tegen: 0 };
+    if (e.soort === 'redding_keeper') r.reddingen += 1; else r.tegen += 1;
+    per.set(k, r);
+  }
+  return [...per.values()].map(r => ({ ...r, schoten: r.reddingen + r.tegen, pct: pct(r.reddingen, r.reddingen + r.tegen) }))
+    .sort((a, b) => b.schoten - a.schoten);
+}
+
+// Keeper die nu in doel staat: de laatst gekozen (lokaal bewaard), anders die van de laatste keeper-actie
+export function huidigeKeeper(events, bewaard) {
+  if (bewaard) return bewaard;
+  const laatste = [...events].filter(e => (e.soort === 'redding_keeper' || e.soort === 'tegengoal') && e.player_id)
+    .sort((a, b) => (a.helft - b.helft) || (a.seconde - b.seconde)).pop();
+  return laatste?.player_id ?? null;
+}

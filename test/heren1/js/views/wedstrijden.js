@@ -1,7 +1,7 @@
 import { sb, q } from '../supabase.js';
 import { toon, esc, laden, melding, vandaag } from '../ui.js';
 import { formatDatum } from '../lib/voortgang.js';
-import { schotStats, scoreUitEvents, verschilMetClubee, formatKlok } from '../lib/live.js';
+import { schotStats, scoreUitEvents, keeperStats, verschilMetClubee, formatKlok } from '../lib/live.js';
 import { compTag } from '../comp-tag.js';
 import { PLOEG } from '../config.js';
 import { heeftFunctie } from '../lib/ploeg.js';
@@ -123,8 +123,12 @@ function liveSamenvatting(events, spelers, goals) {
     return `<tr><td>${esc(s.rugnummer ?? '')}</td><td>${esc(s.naam)}</td><td>${st.goals}/${st.schoten}</td>
       <td>${st.pct ?? '–'}${st.pct != null ? '%' : ''}</td><td>${verlies || ''}</td><td>${straf || ''}</td></tr>`;
   }).join('');
+  const keepers = keeperStats(events).filter(k => k.reddingen || k.player_id);
+  const keeperHtml = keepers.length ? `<p><b>🧤 Keepers:</b> ${keepers.map(k =>
+    `${esc(k.player_id ? naam(k.player_id) : 'onbekend')} ${k.reddingen} redding(en) op ${k.schoten} schoten${k.pct != null ? ` (${k.pct}%)` : ''}`).join(' · ')}</p>` : '';
   return `<section class="kaart">
     <h2>Live ingegeven: ${score.voor} – ${score.tegen}</h2>
+    ${keeperHtml}
     ${goals.length && verschil.length ? `<p class="rood">Verschil met Clubee (officieel): ${verschil.map(v =>
       `${esc(naam(v.player_id))} live ${v.live}, Clubee ${v.clubee}`).join(' · ')}</p>` : ''}
     <table class="tabel"><thead><tr><th>#</th><th>Speler</th><th>Goals/schoten</th><th>%</th><th>Balverlies</th><th>2 min</th></tr></thead>
@@ -132,7 +136,7 @@ function liveSamenvatting(events, spelers, goals) {
     <details class="ouder"><summary>Volledig verloop (${events.length} acties)</summary>
       ${[...events].sort((a, b) => (a.helft - b.helft) || (a.seconde - b.seconde)).map(e => `<div class="logrij">
         <span class="zacht">${e.helft}e ${formatKlok(e.seconde)}</span>
-        <span>${e.soort === 'tegengoal' ? 'Tegengoal' : e.soort === 'twee_min_tegen' ? '2 min tegenstander' :
+        <span>${e.soort === 'tegengoal' ? `Tegengoal${e.player_id ? ` (keeper ${esc(naam(e.player_id))})` : ''}` : e.soort === 'redding_keeper' ? `🧤 Redding ${esc(naam(e.player_id))}` : e.soort === 'twee_min_tegen' ? '2 min tegenstander' :
           e.soort === 'twee_min' ? `2 min ${esc(naam(e.player_id))}` : e.soort === 'balverlies' ? `Balverlies ${esc(naam(e.player_id))}` : `${esc(naam(e.player_id))}: ${esc(e.resultaat)} (${esc(e.positie)})`}</span><span></span></div>`).join('')}
     </details></section>`;
 }
