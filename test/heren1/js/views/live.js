@@ -62,8 +62,8 @@ export async function liveView(matchId) {
       ${metKeeper ? '<button class="live-knop keeper" id="kKeeper">🧤 Keeper pakt</button>' : ''}
       <button class="live-knop tegen" id="kTegen">${metKeeper ? 'Goal tegenstander' : 'Tegengoal'}</button>
       <button class="live-knop straf" id="kStraf">2 min</button>
-      ${simpel ? '' : '<button class="live-knop verlies" id="kVerlies">Balverlies</button>'}
-      <button class="live-knop terugdraai${metKeeper && !simpel ? '' : ' breed'}" id="kOngedaan">↶ Ongedaan</button>
+      <button class="live-knop verlies" id="kVerlies">Balverlies</button>
+      <button class="live-knop terugdraai${metKeeper ? '' : ' breed'}" id="kOngedaan">↶ Ongedaan</button>
     </div>
     <p class="sync zacht" id="sync"></p>
     <section class="kaart"><h3>Verloop</h3><div id="log"></div></section>
