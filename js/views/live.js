@@ -39,6 +39,8 @@ export async function liveView(matchId) {
   const metKeeper = heeftFunctie(PLOEG, 'keeperLive');
   const KEEPER_SLEUTEL = `keeper-${matchId}`;
   let keeper = huidigeKeeper(events, localStorage.getItem(KEEPER_SLEUTEL));
+  // Heren 1: simpele versie (wie scoorde/miste, keeper, 2 min) of uitgebreide (met plaats en doelzone)
+  const simpel = metKeeper && localStorage.getItem('liveModus') !== 'uitgebreid';
 
   toon(`<div class="live">
     <a class="terug" href="${sessie.rol !== 'trainer' ? '#/watcher' : `#/wedstrijd/${match.id}`}">← ${sessie.rol !== 'trainer' ? 'Wedstrijden' : 'Wedstrijd'}</a>
@@ -52,13 +54,16 @@ export async function liveView(matchId) {
       <div id="straffen" class="straffen"></div>
       ${metKeeper ? '<button class="keeper-keuze" id="keeperKnop"></button>' : ''}
     </section>
+    ${metKeeper ? `<div class="live-modus"><div class="tabs">
+      <button data-modus="simpel" class="${simpel ? 'actief' : ''}">Simpel</button>
+      <button data-modus="uitgebreid" class="${simpel ? '' : 'actief'}">Uitgebreid</button></div></div>` : ''}
     <div class="live-knoppen">
-      <button class="live-knop schot" id="kSchot">Schot</button>
+      <button class="live-knop schot" id="kSchot">${simpel ? 'Goal / mis' : 'Schot'}</button>
       ${metKeeper ? '<button class="live-knop keeper" id="kKeeper">🧤 Keeper pakt</button>' : ''}
       <button class="live-knop tegen" id="kTegen">${metKeeper ? 'Goal tegenstander' : 'Tegengoal'}</button>
       <button class="live-knop straf" id="kStraf">2 min</button>
-      <button class="live-knop verlies" id="kVerlies">Balverlies</button>
-      <button class="live-knop terugdraai${metKeeper ? '' : ' breed'}" id="kOngedaan">↶ Ongedaan</button>
+      ${simpel ? '' : '<button class="live-knop verlies" id="kVerlies">Balverlies</button>'}
+      <button class="live-knop terugdraai${metKeeper && !simpel ? '' : ' breed'}" id="kOngedaan">↶ Ongedaan</button>
     </div>
     <p class="sync zacht" id="sync"></p>
     <section class="kaart"><h3>Verloop</h3><div id="log"></div></section>
@@ -87,7 +92,7 @@ export async function liveView(matchId) {
     if (e.soort === 'twee_min') return `2 min <b>${esc(kort(spelerVan(e.player_id)))}</b>`;
     if (e.soort === 'balverlies') return `Balverlies <b>${esc(kort(spelerVan(e.player_id)))}</b>`;
     const res = e.resultaat === 'goal' ? '<span class="ok">GOAL</span>' : esc(RESULTATEN[e.resultaat] || '');
-    return `<b>${esc(kort(spelerVan(e.player_id)))}</b> · ${esc(positieNaam(e.positie))} → ${res} ${e.doelzone ? ZONE_PIJL[e.doelzone - 1] : ''}`;
+    return `<b>${esc(kort(spelerVan(e.player_id)))}</b>${e.positie ? ` · ${esc(positieNaam(e.positie))}` : ''} → ${res} ${e.doelzone ? ZONE_PIJL[e.doelzone - 1] : ''}`;
   }
 
   function tekenKeeper() {
@@ -150,6 +155,14 @@ export async function liveView(matchId) {
     const schot = { soort: 'schot', helft: moment.helft, seconde: moment.seconde };
     kiesSpeler('Wie schoot?', '', id => {
       schot.player_id = id;
+      if (simpel) {
+        toonPaneel(esc(kort(spelerVan(id))), `<div class="resultaten">
+            <button class="live-knop goal" data-res="goal">GOAL</button>
+            <button class="live-knop mis" data-res="mis">Gemist</button></div>`, () => {
+          paneel.querySelectorAll('[data-res]').forEach(r => r.onclick = () => { schot.resultaat = r.dataset.res; bewaar(schot); sluit(); });
+        });
+        return;
+      }
       const knop = code => `<button class="veld-zone z-${code}" data-pos="${code}">${esc(positieNaam(code))}</button>`;
       toonPaneel(`${esc(kort(spelerVan(id)))} · vanaf waar?`, `<div class="veld">
           <div class="veld-doel"></div><div class="veld-6m"></div>
@@ -211,7 +224,12 @@ export async function liveView(matchId) {
     const t = paneel.querySelector('[data-tegen]');
     if (t) t.onclick = () => { bewaar({ soort: 'twee_min_tegen', helft: m.helft, seconde: m.seconde }); sluit(); };
   };
-  document.getElementById('kVerlies').onclick = () => {
+  document.querySelectorAll('[data-modus]').forEach(b => b.onclick = () => {
+    localStorage.setItem('liveModus', b.dataset.modus);
+    liveView(matchId);
+  });
+  const kVerlies = document.getElementById('kVerlies');
+  if (kVerlies) kVerlies.onclick = () => {
     const m = nuKlok();
     kiesSpeler('Wie verloor de bal?', '', id => {
       bewaar({ soort: 'balverlies', player_id: id, helft: m.helft, seconde: m.seconde }); sluit();
