@@ -1,0 +1,146 @@
+// Franse vertaling voor Heren 1: vertaalt de zichtbare teksten op de pagina (NL -> FR).
+// Werkt op de tekst die de app toont, zodat de schermen zelf niet aangepast moeten worden.
+
+const WOORDEN = {
+  // menu en algemeen
+  'Home': 'Accueil', 'Ploegstats': 'Stats équipe', 'Kalender': 'Calendrier', 'Match volgen': 'Suivre le match',
+  'Uitloggen': 'Déconnexion', 'Meer': 'Plus', 'Hoofdmenu': 'Menu principal', 'Spelers': 'Joueurs', 'Wedstrijden': 'Matchs',
+  'Matchen': 'Matchs', 'Importeren': 'Importer', 'Accounts': 'Comptes', 'App installeren': "Installer l'app",
+  'Laden…': 'Chargement…', 'Er ging iets mis': "Une erreur s'est produite", 'Terug': 'Retour', '← Home': '← Accueil',
+  'Opslaan': 'Enregistrer', 'Sluiten': 'Fermer', 'Verwijderen': 'Supprimer', 'Overslaan': 'Passer', 'Onbekend': 'Inconnu',
+  'Seizoen': 'Saison', 'Alle seizoenen': 'Toutes les saisons', 'vandaag': "aujourd'hui", 'Vandaag': "Aujourd'hui",
+  '⇄ U16': '⇄ U16',
+  // inloggen
+  'Inloggen': 'Se connecter', 'Account aanmaken': 'Créer un compte', 'E-mailadres': 'Adresse e-mail', 'Wachtwoord': 'Mot de passe',
+  'Nog geen account?': 'Pas encore de compte ?', 'Wachtwoord vergeten?': 'Mot de passe oublié ?', 'Wachtwoord vergeten': 'Mot de passe oublié',
+  'Log in om de stats en uitslagen van de ploeg te bekijken.': "Connecte-toi pour voir les stats et les résultats de l'équipe.",
+  'Maak een account aan met je e-mailadres. Daarna kies je wie je bent.': 'Crée un compte avec ton adresse e-mail. Ensuite, choisis qui tu es.',
+  'Vul je e-mailadres in. Je krijgt een mail met een link om een nieuw wachtwoord te kiezen.': 'Entre ton adresse e-mail. Tu recevras un mail avec un lien pour choisir un nouveau mot de passe.',
+  'Stuur mij een link': 'Envoie-moi un lien', 'Terug naar inloggen': 'Retour à la connexion', 'Kijk in je mailbox': 'Regarde ta boîte mail',
+  'Nieuw wachtwoord': 'Nouveau mot de passe', 'Nog eens': 'Encore une fois', 'Bevestig je e-mailadres': 'Confirme ton adresse e-mail',
+  'Stuur de mail opnieuw': 'Renvoyer le mail', 'Je e-mailadres': 'Ton adresse e-mail',
+  'Geen mail gekregen na een paar minuten (kijk ook in je spam)?': 'Pas reçu de mail après quelques minutes (regarde aussi dans tes spams) ?',
+  'Vraag je trainer om een nieuw wachtwoord voor je in te stellen.': 'Demande à ton entraîneur de te définir un nouveau mot de passe.',
+  'Account aangemaakt. Bevestig je e-mailadres via de mail die je kreeg, en log daarna in.': 'Compte créé. Confirme ton adresse e-mail via le mail reçu, puis connecte-toi.',
+  'De twee wachtwoorden zijn niet gelijk.': 'Les deux mots de passe ne sont pas identiques.',
+  'Je wachtwoord is gewijzigd.': 'Ton mot de passe a été modifié.',
+  'E-mailadres of wachtwoord klopt niet.': 'Adresse e-mail ou mot de passe incorrect.',
+  'Er bestaat al een account met dit e-mailadres. Log in.': 'Un compte existe déjà avec cette adresse e-mail. Connecte-toi.',
+  'Je wachtwoord moet minstens 6 tekens lang zijn.': 'Ton mot de passe doit contenir au moins 6 caractères.',
+  'Te veel pogingen. Wacht even en probeer opnieuw.': 'Trop de tentatives. Attends un peu et réessaie.',
+  'Je e-mailadres is nog niet bevestigd.': "Ton adresse e-mail n'est pas encore confirmée.",
+  'Kies een ander wachtwoord dan je vorige.': "Choisis un autre mot de passe que l'ancien.",
+  'Mail verstuurd. Kijk in je inbox (en spam).': 'Mail envoyé. Regarde ta boîte de réception (et tes spams).',
+  'Je account bestaat niet meer. Maak een nieuw account aan.': "Ton compte n'existe plus. Crée un nouveau compte.",
+  'Er werden net te veel mails verstuurd. Probeer later opnieuw, of vraag je trainer om een nieuw wachtwoord.': 'Trop de mails ont été envoyés. Réessaie plus tard, ou demande un nouveau mot de passe à ton entraîneur.',
+  // speler kiezen
+  'Bijna klaar': 'Presque fini', 'Wie ben jij?': 'Qui es-tu ?', 'Zoek je naam': 'Cherche ton nom', 'Ik sta er niet tussen': 'Je ne suis pas dans la liste',
+  'Kies jezelf in de lijst. Daarna zie je je eigen rapporten en goals.': 'Choisis-toi dans la liste.',
+  'Maak jezelf aan als speler. Je trainer ziet je dan meteen in de ploeg.': "Crée-toi comme joueur. Ton entraîneur te verra directement dans l'équipe.",
+  'Voor- en achternaam': 'Prénom et nom', 'Rugnummer': 'Numéro', 'Dit ben ik, maak mij aan': "C'est moi, crée-moi",
+  'Niemand gevonden. Sta je er niet tussen? Maak jezelf hieronder aan.': "Personne trouvé. Tu n'es pas dans la liste ? Crée-toi ci-dessous.",
+  'Er staan nog geen spelers klaar om te kiezen.': "Il n'y a pas encore de joueurs à choisir.",
+  'Naam of rugnummer': 'Nom ou numéro', 'Als je er een hebt': 'Si tu en as un',
+  // home
+  'Volgende match': 'Prochain match', 'topschutters en uitslagen': 'meilleurs buteurs et résultats', 'alle matchen': 'tous les matchs',
+  'Alle matchen volgen': 'Suivre tous les matchs', 'als matchwatcher': 'comme observateur', 'Jij zit in de selectie.': 'Tu es dans la sélection.',
+  'Bekijk de opstelling': 'Voir la composition', 'gewonnen': 'gagnés', 'gelijk': 'nuls', 'verloren': 'perdus',
+  // ploegstats
+  'Gespeeld': 'Joués', 'Gewonnen': 'Gagnés', 'Goals voor': 'Buts pour', 'Goals tegen': 'Buts contre', 'Topschutters': 'Meilleurs buteurs',
+  'Speler': 'Joueur', 'Goals': 'Buts', 'Gem.': 'Moy.', '7 m': '7 m', '2 min': '2 min', 'Live raak': 'Réussite live',
+  'Nog geen spelers.': 'Pas encore de joueurs.', 'Uitslagen': 'Résultats', 'Nog geen gespeelde matchen.': 'Pas encore de matchs joués.',
+  'Live raak: % schoten raak in de matchen die live gevolgd werden (aantal schoten tussen haakjes).': 'Réussite live : % de tirs marqués dans les matchs suivis en direct (nombre de tirs entre parenthèses).',
+  // kalender
+  'Alle matchen uit Clubee en de matchen die jullie zelf aanmaakten.': 'Tous les matchs de Clubee et ceux que vous avez créés vous-mêmes.',
+  'Vorige maand': 'Mois précédent', 'Volgende maand': 'Mois suivant', 'Afgelast': 'Annulé',
+  // matchwatcher / live
+  'Matchwatcher': 'Observateur de match', 'Kies de wedstrijd die je gaat volgen.': 'Choisis le match que tu vas suivre.',
+  'Er staan geen wedstrijden klaar voor deze week.': "Il n'y a pas de matchs prévus cette semaine.",
+  'Wedstrijd staat er niet bij?': "Le match n'est pas dans la liste ?", 'Datum': 'Date', 'Tegenstander': 'Adversaire', 'Thuis/uit': 'Domicile/extérieur',
+  'Thuis': 'Domicile', 'Uit': 'Extérieur', 'Aanmaken en starten': 'Créer et démarrer', 'Bv. Merksplas': 'Ex. Merksplas',
+  'Die wedstrijd bestaat al: kies ze in de lijst.': 'Ce match existe déjà : choisis-le dans la liste.',
+  '▶ Start': '▶ Démarrer', '2e helft': '2e mi-temps', 'Schot': 'Tir', 'Tegengoal': 'But encaissé', 'Balverlies': 'Perte de balle',
+  '↶ Ongedaan': '↶ Annuler', 'Verloop': 'Déroulement', 'Nog niets ingegeven. Start de klok en tik op een knop.': 'Rien encore. Démarre le chrono et appuie sur un bouton.',
+  'Redding': 'Arrêt', 'Mis (naast/over/paal)': 'Raté (à côté/au-dessus/poteau)', '(gezien vanuit de schutter)': '(vu du tireur)',
+  'Deze wedstrijd bestaat niet (meer).': "Ce match n'existe pas (plus).", 'Wedstrijd': 'Match', 'Deze actie verwijderen?': 'Supprimer cette action ?',
+  'Wie schoot?': 'Qui a tiré ?', 'Tegengoal genoteerd': 'But encaissé noté', 'Wie verloor de bal?': 'Qui a perdu le ballon ?',
+  'Niets om ongedaan te maken.': 'Rien à annuler.', 'Laatste actie ongedaan gemaakt': 'Dernière action annulée',
+};
+
+const MAANDEN = { januari: 'janvier', februari: 'février', maart: 'mars', april: 'avril', mei: 'mai', juni: 'juin', juli: 'juillet',
+  augustus: 'août', september: 'septembre', oktober: 'octobre', november: 'novembre', december: 'décembre' };
+const DAGEN = { maandag: 'lundi', dinsdag: 'mardi', woensdag: 'mercredi', donderdag: 'jeudi', vrijdag: 'vendredi', zaterdag: 'samedi', zondag: 'dimanche',
+  ma: 'lu', di: 'ma', wo: 'me', do: 'je', vr: 've', za: 'sa', zo: 'di' };
+const KORT = { jan: 'janv.', feb: 'févr.', mrt: 'mars', apr: 'avr.', mei: 'mai', jun: 'juin', jul: 'juil.', aug: 'août', sep: 'sept.', okt: 'oct.', nov: 'nov.', dec: 'déc.' };
+const hoofd = (bron, doel) => (/^[A-Z]/.test(bron) ? doel[0].toUpperCase() + doel.slice(1) : doel);
+const maand = m => hoofd(m, MAANDEN[m.toLowerCase()] || KORT[m.toLowerCase()] || m);
+const dag = d => hoofd(d, DAGEN[d.toLowerCase()] || d);
+const MAAND_RE = [...Object.keys(MAANDEN), ...Object.keys(KORT)].join('|');
+const DAG_RE = Object.keys(DAGEN).filter(d => d.length > 2).join('|');
+
+const REGELS = [
+  [/^Hoi (.+)$/, (_, n) => `Salut ${n.replace(/^matchwatcher\b/, 'observateur')}`],
+  [/^(\d\d\/\d\d\/\d{4}) · (thuis|uit)$/, (_, d, t) => `${d} · ${t === 'thuis' ? 'domicile' : 'extérieur'}`],
+  [/^Seizoen (\d{4}-\d{2,4})$/, (_, s) => `Saison ${s}`],
+  [new RegExp(`^(${DAG_RE}) (\\d+) (${MAAND_RE})$`, 'i'), (_, d, n, m) => `${dag(d)} ${n} ${maand(m)}`],
+  [new RegExp(`^(${MAAND_RE}) (\\d{4})$`, 'i'), (_, m, j) => `${maand(m)} ${j}`],
+  [new RegExp(`^(Geen m|M)atchen in (${MAAND_RE})$`, 'i'), (_, g, m) => `${g === 'M' ? 'Matchs' : 'Pas de matchs'} en ${maand(m)}`],
+  [/^Thuis tegen (.+)$/, (_, t) => `À domicile contre ${t}`],
+  [/^Uit bij (.+)$/, (_, t) => `À l'extérieur chez ${t}`],
+  [/^Thuis tegen$/, () => 'À domicile contre'],
+  [/^Uit bij$/, () => "À l'extérieur chez"],
+  [/^om (\d{1,2}[:.]\d{2})$/, (_, u) => `à ${u}`],
+  [/^([\d.]+) per match$/, (_, n) => `${n} par match`],
+  [/^(\d+) gelijk · (\d+) verloren$/, (_, g, v) => `${g} nuls · ${v} perdus`],
+  [/^📋 Bekijk de opstelling(.*)$/, (_, r) => `📋 Voir la composition${r}`],
+  [/^Jij start als$/, () => 'Tu commences comme'],
+];
+
+// Vertaalt één stuk tekst; wat niet gekend is, blijft ongewijzigd. Spaties rond de tekst blijven behouden.
+export function vertaal(tekst) {
+  if (!tekst) return tekst;
+  const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(tekst);
+  const kern = m[2].replace(/\s+/g, ' ');
+  if (!kern) return tekst;
+  if (Object.prototype.hasOwnProperty.call(WOORDEN, kern)) return m[1] + WOORDEN[kern] + m[3];
+  for (const [re, f] of REGELS) if (re.test(kern)) return m[1] + kern.replace(re, f) + m[3];
+  if (kern.length === 2 && DAGEN[kern.toLowerCase()]) return m[1] + dag(kern) + m[3];          // dagnamen in de kalender
+  return tekst;
+}
+
+const ATTR = ['placeholder', 'title', 'aria-label', 'alt'];
+const OVERSLAAN = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'svg']);
+
+// Al vertaalde tekst niet opnieuw vertalen ("ma" -> "lu", maar "ma" is ook Frans voor dinsdag)
+const vertaald = new WeakMap();
+function vertaalBoom(knoop) {
+  if (knoop.nodeType === 3) {
+    if (vertaald.get(knoop) === knoop.nodeValue) return;
+    const n = vertaal(knoop.nodeValue);
+    if (n !== knoop.nodeValue) knoop.nodeValue = n;
+    vertaald.set(knoop, n);
+    return;
+  }
+  if (knoop.nodeType !== 1 || OVERSLAAN.has(knoop.nodeName)) return;
+  for (const a of ATTR) if (knoop.hasAttribute(a)) {
+    const v = knoop.getAttribute(a), n = vertaal(v);
+    if (n !== v) knoop.setAttribute(a, n);
+  }
+  if (knoop.nodeName === 'INPUT' && /^(button|submit)$/.test(knoop.type) && knoop.value) knoop.value = vertaal(knoop.value);
+  for (const kind of knoop.childNodes) vertaalBoom(kind);
+}
+
+export function startVertaling() {
+  document.documentElement.lang = 'fr';
+  vertaalBoom(document.body);
+  new MutationObserver(lijst => {
+    for (const m of lijst) {
+      if (m.type === 'characterData') vertaalBoom(m.target);
+      else m.addedNodes.forEach(vertaalBoom);
+    }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  // Meldingen via alert/confirm ook vertalen
+  const [a, c] = [window.alert, window.confirm];
+  window.alert = t => a.call(window, vertaal(String(t)));
+  window.confirm = t => c.call(window, vertaal(String(t)));
+}
