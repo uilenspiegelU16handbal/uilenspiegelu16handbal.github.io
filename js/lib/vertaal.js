@@ -64,7 +64,10 @@ const WOORDEN = {
   'Redding': 'Arrêt', 'Mis (naast/over/paal)': 'Raté (à côté/au-dessus/poteau)', '(gezien vanuit de schutter)': '(vu du tireur)',
   'Deze wedstrijd bestaat niet (meer).': "Ce match n'existe pas (plus).", 'Wedstrijd': 'Match', 'Deze actie verwijderen?': 'Supprimer cette action ?',
   'Wie schoot?': 'Qui a tiré ?', 'Tegengoal genoteerd': 'But encaissé noté', 'Wie verloor de bal?': 'Qui a perdu le ballon ?',
-  'Niets om ongedaan te maken.': 'Rien à annuler.', 'Laatste actie ongedaan gemaakt': 'Dernière action annulée',
+  'Niets om ongedaan te maken.': 'Rien à annuler.',
+  '🧤 Keeper pakt': '🧤 Arrêt gardien', 'Goal tegenstander': 'But adversaire', 'Welke keeper staat in doel?': 'Quel gardien est dans le but ?',
+  '🧤 Kies de keeper in doel': '🧤 Choisis le gardien dans le but', '🧤 In doel:': '🧤 Dans le but :', 'wissel': 'changer',
+  'Redding keeper genoteerd': 'Arrêt du gardien noté', 'Goal tegenstander genoteerd': 'But adverse noté', '· keeper': '· gardien', 'Laatste actie ongedaan gemaakt': 'Dernière action annulée',
 };
 
 const MAANDEN = { januari: 'janvier', februari: 'février', maart: 'mars', april: 'avril', mei: 'mai', juni: 'juin', juli: 'juillet',
