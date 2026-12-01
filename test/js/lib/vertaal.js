@@ -66,7 +66,7 @@ const WOORDEN = {
   'Wie schoot?': 'Qui a tiré ?', 'Tegengoal genoteerd': 'But encaissé noté', 'Wie verloor de bal?': 'Qui a perdu le ballon ?',
   'Niets om ongedaan te maken.': 'Rien à annuler.',
   '🧤 Keeper pakt': '🧤 Arrêt gardien', 'Goal tegenstander': 'But adversaire', 'Welke keeper staat in doel?': 'Quel gardien est dans le but ?',
-  '🧤 Kies de keeper in doel': '🧤 Choisis le gardien dans le but', '🧤 In doel:': '🧤 Dans le but :', 'wissel': 'changer',
+  '🧤 Kies de keeper in doel': '🧤 Choisis le gardien dans le but', '🧤 In doel:': '🧤 Dans le but :', 'wissel': 'changer', 'Simpel': 'Simple', 'Uitgebreid': 'Détaillé', 'Goal / mis': 'But / raté', 'Gemist': 'Raté',
   'Redding keeper genoteerd': 'Arrêt du gardien noté', 'Goal tegenstander genoteerd': 'But adverse noté', '· keeper': '· gardien', 'Laatste actie ongedaan gemaakt': 'Dernière action annulée',
 };
 
