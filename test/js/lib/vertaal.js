@@ -135,6 +135,12 @@ function vertaalBoom(knoop) {
 
 export function startVertaling() {
   document.documentElement.lang = 'fr';
+  // De browser (bv. Google Translate) mag er niet nog eens overheen vertalen: die maakt van "Cas" "Case"
+  document.documentElement.setAttribute('translate', 'no');
+  document.documentElement.classList.add('notranslate');
+  const meta = document.createElement('meta');
+  meta.name = 'google'; meta.content = 'notranslate';
+  document.head.appendChild(meta);
   vertaalBoom(document.body);
   new MutationObserver(lijst => {
     for (const m of lijst) {
