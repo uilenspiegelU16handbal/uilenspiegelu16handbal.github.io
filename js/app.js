@@ -30,6 +30,7 @@ import { playbookView, systeemView } from './views/playbook.js';
 import { xpRanglijstView } from './views/xp.js';
 import { ploegstatsView } from './views/ploegstats.js';
 import { IS_TEST } from './omgeving.js';
+import { startVertaling } from './lib/vertaal.js';
 
 export const sessie = { user: null, rol: null, watcher: false, beidePloegen: false };
 
@@ -52,7 +53,7 @@ function wisselLink() {
 }
 
 // Versie van de site (zichtbaar onderaan in "Meer"), handig om te zien of een gsm de nieuwste versie heeft
-export const VERSIE = '2026-11-29.1';
+export const VERSIE = '2026-12-01.1';
 
 document.title = (IS_TEST ? 'TEST · ' : '') + PLOEGNAAM;
 if (IS_TEST) document.body.classList.add('testversie');
@@ -378,5 +379,17 @@ async function start() {
 // Installeerbaar als app
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__installeer = e; });
+
+// Heren 1: knop om de app in het Frans te tonen (keuze bewaard op dit toestel)
+if (PLOEG.id === 'heren1') {
+  const fr = localStorage.getItem('taal') === 'fr';
+  const knop = document.createElement('button');
+  knop.className = 'taal-knop';
+  knop.textContent = fr ? 'NL' : 'FR';
+  knop.title = fr ? 'Nederlands' : 'Français';
+  knop.onclick = () => { localStorage.setItem('taal', fr ? 'nl' : 'fr'); location.reload(); };
+  document.querySelector('.kop-binnen')?.insertBefore(knop, document.getElementById('nav'));
+  if (fr) startVertaling();
+}
 
 start();
