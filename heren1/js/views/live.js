@@ -3,6 +3,7 @@ import { sb, q } from '../supabase.js';
 import { toon, esc, laden, melding, bijVerlaten } from '../ui.js';
 import { PLOEGNAAM, PLOEG } from '../config.js';
 import { heeftFunctie } from '../lib/ploeg.js';
+import { isDoelman } from '../lib/badges.js';
 import {
   VELDPOSITIES, RESULTATEN, positieNaam, scoreUitEvents, actieveStraffen, formatKlok,
   klokSeconden, startKlok, pauzeerKlok, volgendeHelft, huidigeKeeper,
@@ -38,14 +39,22 @@ export async function liveView(matchId) {
   // Heren 1: keeper in doel + "Keeper pakt"
   const metKeeper = heeftFunctie(PLOEG, 'keeperLive');
   const KEEPER_SLEUTEL = `keeper-${matchId}`;
+  // Enkel spelers met de positie Doelman kunnen in doel staan
+  const doelmannen = spelers.filter(isDoelman);
   let keeper = huidigeKeeper(events, localStorage.getItem(KEEPER_SLEUTEL));
+  if (keeper && !doelmannen.some(d => d.id === keeper)) keeper = null;
   // Heren 1: simpele versie (wie scoorde/miste, keeper, 2 min) of uitgebreide (met plaats en doelzone)
   const simpel = metKeeper && localStorage.getItem('liveModus') !== 'uitgebreid';
+  // Scorebord: links staat de thuisploeg (bij een uitmatch dus de tegenstander)
+  const thuisLinks = !metKeeper || match.thuis !== false;
+  const MAX_TO = 3;
 
   toon(`<div class="live">
     <a class="terug" href="${sessie.rol !== 'trainer' ? '#/watcher' : `#/wedstrijd/${match.id}`}">← ${sessie.rol !== 'trainer' ? 'Wedstrijden' : 'Wedstrijd'}</a>
     <section class="scorebord">
-      <div class="ploegen"><span>${esc(PLOEGNAAM)}</span><b id="score">0 – 0</b><span>${esc(match.tegenstander)}</span></div>
+      ${thuisLinks
+        ? `<div class="ploegen"><span>${esc(PLOEGNAAM)}</span><b id="score">0 – 0</b><span>${esc(match.tegenstander)}</span></div>`
+        : `<div class="ploegen"><span>${esc(match.tegenstander)}</span><b id="score">0 – 0</b><span>${esc(PLOEGNAAM)}</span></div>`}
       <div class="klokrij">
         <span id="helft"></span><b id="klok">0:00</b>
         <button class="knop klein" id="klokKnop">▶ Start</button>
@@ -58,12 +67,18 @@ export async function liveView(matchId) {
       <button data-modus="simpel" class="${simpel ? 'actief' : ''}">Simpel</button>
       <button data-modus="uitgebreid" class="${simpel ? '' : 'actief'}">Uitgebreid</button></div></div>` : ''}
     <div class="live-knoppen">
-      <button class="live-knop schot" id="kSchot">Goal / mis</button>
-      ${metKeeper ? '<button class="live-knop keeper" id="kKeeper">🧤 Keeper pakt</button>' : ''}
-      <button class="live-knop tegen" id="kTegen">${metKeeper ? 'Goal tegenstander' : 'Tegengoal'}</button>
+      ${metKeeper ? `<button class="live-knop schot" id="kGoal">Goal</button>
+      <button class="live-knop mis" id="kMis">Mis</button>` : '<button class="live-knop schot" id="kSchot">Goal / mis</button>'}
+      ${metKeeper ? (() => {
+        const to = (id, naam) => `<button class="live-knop to-knop" id="${id}">⏱<b>Time-out</b><small>${esc(naam)}</small><small id="${id}N"></small></button>`;
+        const wij = to('toWij', PLOEG.kort), zij = to('toZij', match.tegenstander);
+        return `<div class="keeper-rij">${thuisLinks ? wij : zij}
+          <button class="live-knop keeper" id="kKeeper">🧤 Keeper pakt</button>
+          <button class="live-knop tegen" id="kTegen">Goal tegenstander</button>${thuisLinks ? zij : wij}</div>`;
+      })() : '<button class="live-knop tegen" id="kTegen">Tegengoal</button>'}
       <button class="live-knop straf" id="kStraf">2 min</button>
       <button class="live-knop verlies" id="kVerlies">Balverlies</button>
-      <button class="live-knop terugdraai${metKeeper ? '' : ' breed'}" id="kOngedaan">↶ Ongedaan</button>
+      <button class="live-knop terugdraai breed" id="kOngedaan">↶ Ongedaan</button>
     </div>
     <p class="sync zacht" id="sync"></p>
     <section class="kaart"><h3>Verloop</h3><div id="log"></div></section>
@@ -89,8 +104,10 @@ export async function liveView(matchId) {
     if (e.soort === 'tegengoal') return `<span class="rood">Tegengoal</span>${e.player_id ? ` · keeper <b>${esc(kort(spelerVan(e.player_id)))}</b>` : ''}`;
     if (e.soort === 'redding_keeper') return `🧤 <span class="ok">Redding</span> <b>${esc(kort(spelerVan(e.player_id)))}</b>`;
     if (e.soort === 'twee_min_tegen') return `2 min ${esc(match.tegenstander)}`;
+    if (e.soort === 'time_out') return `⏱ Time-out ${esc(PLOEGNAAM)}`;
+    if (e.soort === 'time_out_tegen') return `⏱ Time-out ${esc(match.tegenstander)}`;
     if (e.soort === 'twee_min') return `2 min <b>${esc(kort(spelerVan(e.player_id)))}</b>`;
-    if (e.soort === 'balverlies') return `Balverlies <b>${esc(kort(spelerVan(e.player_id)))}</b>`;
+    if (e.soort === 'balverlies') return e.player_id ? `Balverlies <b>${esc(kort(spelerVan(e.player_id)))}</b>` : 'Balverlies';
     const res = e.resultaat === 'goal' ? '<span class="ok">GOAL</span>' : esc(RESULTATEN[e.resultaat] || '');
     return `<b>${esc(kort(spelerVan(e.player_id)))}</b>${e.positie ? ` · ${esc(positieNaam(e.positie))}` : ''} → ${res} ${e.doelzone ? ZONE_PIJL[e.doelzone - 1] : ''}`;
   }
@@ -104,7 +121,15 @@ export async function liveView(matchId) {
     events = lokaleEvents(matchId);
     tekenKeeper();
     const s = scoreUitEvents(events);
-    document.getElementById('score').textContent = `${s.voor} – ${s.tegen}`;
+    document.getElementById('score').textContent = thuisLinks ? `${s.voor} – ${s.tegen}` : `${s.tegen} – ${s.voor}`;
+    if (metKeeper) {
+      const to = soort => events.filter(e => e.soort === soort).length;
+      [['toWij', 'time_out'], ['toZij', 'time_out_tegen']].forEach(([id, soort]) => {
+        const n = to(soort);
+        document.getElementById(id + 'N').textContent = `${n}/${MAX_TO}`;
+        document.getElementById(id).disabled = n >= MAX_TO;
+      });
+    }
     document.getElementById('log').innerHTML = events.length ? [...events].reverse().map(e => `
       <div class="logrij"><span class="zacht">${e.helft}e ${formatKlok(e.seconde)}</span><span>${beschrijf(e)}</span>
         <button class="knop-link zacht" data-weg="${e.id}" aria-label="Verwijderen">✕</button></div>`).join('')
@@ -150,10 +175,11 @@ export async function liveView(matchId) {
     });
   }
 
-  function schotFlow() {
+  // vast: 'goal' of 'mis' (aparte knoppen) of niets (één knop "Goal / mis")
+  function schotFlow(vast) {
     const moment = nuKlok();
     const schot = { soort: 'schot', helft: moment.helft, seconde: moment.seconde };
-    kiesSpeler('Wie schoot?', '', id => {
+    kiesSpeler(vast === 'goal' ? 'Wie scoorde?' : vast === 'mis' ? 'Wie miste?' : 'Wie schoot?', '', id => {
       schot.player_id = id;
       if (simpel) {
         toonPaneel(esc(kort(spelerVan(id))), `<div class="resultaten">
@@ -169,19 +195,21 @@ export async function liveView(matchId) {
           ${VELDPOSITIES.map(p => knop(p.code)).join('')}</div>`, () => {
         paneel.querySelectorAll('[data-pos]').forEach(b => b.onclick = () => {
           schot.positie = b.dataset.pos;
+          const naarZone = () => toonPaneel(`Waar in het doel? <span class="zacht">(gezien vanuit de schutter)</span>`, `<div class="doel-raster">
+              ${ZONE_PIJL.map((p, i) => `<button data-zone="${i + 1}">${p}</button>`).join('')}</div>
+            <button class="knop tweede" id="overslaan" style="margin-top:1rem">Overslaan</button>`, () => {
+            paneel.querySelectorAll('[data-zone]').forEach(z => z.onclick = () => { schot.doelzone = Number(z.dataset.zone); bewaar(schot); sluit(); });
+            document.getElementById('overslaan').onclick = () => { bewaar(schot); sluit(); };
+          });
+          if (vast === 'goal') { schot.resultaat = 'goal'; return naarZone(); }
           toonPaneel(`${esc(kort(spelerVan(id)))} · ${esc(positieNaam(schot.positie))}`, `<div class="resultaten">
-              <button class="live-knop goal" data-res="goal">GOAL</button>
+              ${vast === 'mis' ? '' : '<button class="live-knop goal" data-res="goal">GOAL</button>'}
               <button class="live-knop redding" data-res="redding">Redding</button>
               <button class="live-knop mis" data-res="mis">Mis (naast/over/paal)</button></div>`, () => {
             paneel.querySelectorAll('[data-res]').forEach(r => r.onclick = () => {
               schot.resultaat = r.dataset.res;
               if (schot.resultaat === 'mis') { bewaar(schot); sluit(); return; }
-              toonPaneel(`Waar in het doel? <span class="zacht">(gezien vanuit de schutter)</span>`, `<div class="doel-raster">
-                  ${ZONE_PIJL.map((p, i) => `<button data-zone="${i + 1}">${p}</button>`).join('')}</div>
-                <button class="knop tweede" id="overslaan" style="margin-top:1rem">Overslaan</button>`, () => {
-                paneel.querySelectorAll('[data-zone]').forEach(z => z.onclick = () => { schot.doelzone = Number(z.dataset.zone); bewaar(schot); sluit(); });
-                document.getElementById('overslaan').onclick = () => { bewaar(schot); sluit(); };
-              });
+              naarZone();
             });
           });
         });
@@ -190,15 +218,38 @@ export async function liveView(matchId) {
   }
 
   // ---------- Knoppen ----------
-  document.getElementById('kSchot').onclick = schotFlow;
+  // Simpele versie: aparte knoppen Goal en Mis, daarna enkel kiezen wie
+  const snelSchot = resultaat => {
+    const m = nuKlok();
+    kiesSpeler(resultaat === 'goal' ? 'Wie scoorde?' : 'Wie miste?', '', id => {
+      bewaar({ soort: 'schot', resultaat, player_id: id, helft: m.helft, seconde: m.seconde }); sluit();
+    });
+  };
+  document.getElementById('kSchot')?.addEventListener('click', () => schotFlow());
+  // Simpel: enkel wie; uitgebreid: wie, van waar en waar in het doel
+  document.getElementById('kGoal')?.addEventListener('click', () => (simpel ? snelSchot('goal') : schotFlow('goal')));
+  document.getElementById('kMis')?.addEventListener('click', () => (simpel ? snelSchot('mis') : schotFlow('mis')));
+  // Time-out: noteren en de klok stilzetten
+  const timeOut = (soort, wie) => {
+    const m = nuKlok();
+    bewaar({ soort, helft: m.helft, seconde: m.seconde });
+    if (klok.sinds != null) { klok = pauzeerKlok(klok, Date.now()); deelKlok(); tekenKlok(); }
+    melding(`Time-out ${wie} · klok gepauzeerd`);
+  };
+  document.getElementById('toWij')?.addEventListener('click', () => timeOut('time_out', PLOEGNAAM));
+  document.getElementById('toZij')?.addEventListener('click', () => timeOut('time_out_tegen', match.tegenstander));
   // Keeper kiezen: keepers (positie Doelman) eerst
-  const keepersEerst = () => [...spelers].sort((a, b) => Number(/doelman/i.test(b.positie || '')) - Number(/doelman/i.test(a.positie || '')));
   function kiesKeeper(daarna) {
+    if (!doelmannen.length) {
+      toonPaneel('Welke keeper staat in doel?', `<p>Er is nog geen speler met de positie <b>Doelman</b>. ${sessie.rol === 'trainer'
+        ? 'Geef de keeper(s) eerst de positie Doelman bij <a href="#/spelers">Spelers</a>.' : 'Vraag de trainer om de keeper(s) de positie Doelman te geven.'}</p>`, () => {});
+      return;
+    }
     kiesSpeler('Welke keeper staat in doel?', '', id => {
       keeper = id; localStorage.setItem(KEEPER_SLEUTEL, id);
       sluit(); tekenKeeper();
       daarna?.();
-    }, keepersEerst());
+    }, doelmannen);
   }
   // Actie van de tegenstander, gekoppeld aan de keeper in doel (eerst kiezen als er nog geen is)
   function keeperActie(soort, tekst) {
@@ -231,6 +282,8 @@ export async function liveView(matchId) {
   const kVerlies = document.getElementById('kVerlies');
   if (kVerlies) kVerlies.onclick = () => {
     const m = nuKlok();
+    // Simpele versie: gewoon balverlies noteren, zonder te vragen wie
+    if (simpel) { bewaar({ soort: 'balverlies', helft: m.helft, seconde: m.seconde }); melding('Balverlies genoteerd'); return; }
     kiesSpeler('Wie verloor de bal?', '', id => {
       bewaar({ soort: 'balverlies', player_id: id, helft: m.helft, seconde: m.seconde }); sluit();
     });

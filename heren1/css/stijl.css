@@ -702,3 +702,14 @@ label.vinkje input { width: auto; margin: 0; flex: none; }
 .klassementen { display: grid; gap: 1.2rem; }
 .met-klassement > .kaart, .klassementen > .kaart { margin: 0; }
 @media (min-width: 1000px) { .met-klassement { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
+/* Simpele live-versie: Mis als grote knop, anders gekleurd dan "Goal tegenstander" */
+.live-knoppen .live-knop.mis { font-size: 1.5rem; background: #6b7280; }
+/* Heren 1 live: time-outs links (thuis) en rechts (uit) naast Keeper pakt / Goal tegenstander */
+.keeper-rij { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, .6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .6fr); gap: .5rem; }
+.keeper-rij .live-knop { font-size: 1rem; padding-left: .25rem; padding-right: .25rem; hyphens: auto; }
+.live-knop.to-knop { background: transparent; color: var(--tekst); box-shadow: inset 0 0 0 2px var(--lijn);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; padding: .6rem .3rem; font-size: 1.1rem; }
+.live-knop.to-knop b { font-size: .8rem; letter-spacing: .02em; }
+.live-knop.to-knop small { font: 600 .7rem var(--body); text-transform: none; opacity: .75; max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.live-knop.to-knop:disabled { opacity: .35; }
