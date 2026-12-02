@@ -4,6 +4,7 @@ import { toon, esc, laden } from '../ui.js';
 import { sessie } from '../app.js';
 import { formatDatum } from '../lib/voortgang.js';
 import { topschutters } from '../lib/ploegstats.js';
+import { scoreUitEvents } from '../lib/live.js';
 import { opSeizoen, gekozenSeizoen } from '../seizoen-keuze.js';
 
 export async function ploegstatsView() {
@@ -13,12 +14,15 @@ export async function ploegstatsView() {
     // Spelers zien enkel naam en rugnummer van ploegmaten (geen e-mailadressen)
     trainer ? q(sb.from('players').select('id, naam, rugnummer')) : q(sb.rpc('ploeg_spelers')).then(r => r ?? []),
     q(sb.from('goals').select('player_id, match_id, aantal, zeven_m, twee_min, matches(datum)')),
-    q(sb.from('match_events').select('player_id, soort, resultaat, matches(datum)')).catch(() => []),
+    q(sb.from('match_events').select('match_id, player_id, soort, resultaat, matches(datum)')).catch(() => []),
     q(sb.from('matches').select('*').order('datum', { ascending: false })),
     trainer ? null : q(sb.from('players').select('id').eq('user_id', sessie.user.id).maybeSingle()),
   ]);
   const lijst = topschutters(spelers, opSeizoen(goals, g => g.matches?.datum), opSeizoen(events, e => e.matches?.datum));
   const gespeeld = opSeizoen(matches, m => m.datum).filter(m => m.score_voor != null && m.score_tegen != null);
+  // In de lijst ook matchen zonder officiële uitslag maar met live-acties (bv. een oefen- of testmatch)
+  const liveScore = id => { const ev = events.filter(e => e.match_id === id); return ev.length ? scoreUitEvents(ev) : null; };
+  const inLijst = opSeizoen(matches, m => m.datum).filter(m => (m.score_voor != null && m.score_tegen != null) || liveScore(m.id));
   const tel = u => gespeeld.filter(m => Math.sign(m.score_voor - m.score_tegen) === u).length;
   const voor = gespeeld.reduce((t, m) => t + m.score_voor, 0), tegen = gespeeld.reduce((t, m) => t + m.score_tegen, 0);
   const metLive = lijst.some(r => r.schoten);
@@ -47,12 +51,16 @@ export async function ploegstatsView() {
     </section>
     <section class="kaart">
       <h2>Uitslagen</h2>
-      ${gespeeld.length ? gespeeld.map(m => {
-        const u = Math.sign(m.score_voor - m.score_tegen);
+      ${inLijst.length ? inLijst.map(m => {
+        const officieel = m.score_voor != null && m.score_tegen != null;
+        const ls = officieel ? null : liveScore(m.id);
+        const [sv, st] = officieel ? [m.score_voor, m.score_tegen] : [ls.voor, ls.tegen];
+        const u = Math.sign(sv - st);
         const label = u > 0 ? '<span class="label ok">W</span>' : u < 0 ? '<span class="label">V</span>' : '<span class="label">G</span>';
         const binnen = `<span><b>${esc(m.tegenstander)}</b><br><small class="zacht">${formatDatum(m.datum)} · ${m.thuis ? 'thuis' : 'uit'}</small></span>
-          <span class="uitslag-score">${m.score_voor} – ${m.score_tegen} ${label}</span>`;
-        return trainer ? `<a class="uitslag-rij" href="#/wedstrijd/${esc(m.id)}">${binnen}</a>` : `<div class="uitslag-rij">${binnen}</div>`;
+          <span class="uitslag-score">${sv} – ${st} ${officieel ? label : '<span class="label">live</span>'}</span>`;
+        // Iedereen: tik op een match voor alle stats
+        return `<a class="uitslag-rij" href="#/stats/${esc(m.id)}">${binnen}</a>`;
       }).join('') : '<p class="leeg">Nog geen gespeelde matchen.</p>'}
     </section>`);
 }
