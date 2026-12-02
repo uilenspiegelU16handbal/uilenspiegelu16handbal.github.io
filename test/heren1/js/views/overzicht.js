@@ -102,24 +102,52 @@ function zelfHtml(z, rapport, skills, eigen) {
       <tbody>${rijen}</tbody></table>` : ''}`;
 }
 
+// Doelkaart: per vak de goals (en gestopte ballen), gezien vanuit de schutter
+function doelkaartHtml(s) {
+  const max = Math.max(1, ...s.perZone.map(z => z.goals + z.gestopt));
+  return `<div class="doel-raster doelkaart">${s.perZone.map(z => {
+    const sterkte = Math.round(((z.goals + z.gestopt) / max) * 60);
+    return `<div class="vak" style="background:color-mix(in srgb, var(--goed) ${z.goals + z.gestopt ? Math.max(12, Math.round(sterkte * (z.goals / Math.max(1, z.goals + z.gestopt)))) : 0}%, var(--kaart))">
+      ${z.goals + z.gestopt ? `<span><b>${z.goals}</b>${z.gestopt ? `${z.gestopt} gestopt` : 'goal' + (z.goals === 1 ? '' : 's')}</span>` : ''}</div>`;
+  }).join('')}</div>`;
+}
+
+// Schoten met een filter per positie: "Alle" of één positie (bv. enkel vanaf de cirkel)
+let schotKaartNr = 0;
 function schotenHtml(events, titel = 'Schoten <span class="zacht">(live genoteerd)</span>', extra = '') {
   const s = schotStats(events);
   if (!s.schoten) return '';
-  const max = Math.max(1, ...s.perZone.map(z => z.goals + z.gestopt));
-  return `<section class="kaart"><h3>${titel}</h3>
-    <p><b>${s.goals}</b> goals op <b>${s.schoten}</b> schoten · <b>${s.pct}%</b></p>
+  const nr = ++schotKaartNr;
+  const posities = [...s.perPositie].sort((a, b) => b.schoten - a.schoten);
+  const blok = (code, inhoud, zichtbaar) => `<div data-pos-blok="${nr}:${code}"${zichtbaar ? '' : ' hidden'}>${inhoud}</div>`;
+  const alle = `<p><b>${s.goals}</b> goals op <b>${s.schoten}</b> schoten · <b>${s.pct}%</b></p>
     <div class="raster">
       <div><table class="tabel"><thead><tr><th>Positie</th><th>Goals/schoten</th><th>%</th></tr></thead><tbody>
-        ${s.perPositie.map(p => `<tr><td>${esc(p.naam)}</td><td>${p.goals}/${p.schoten}</td><td>${p.pct}%</td></tr>`).join('')}
+        ${posities.map(p => `<tr><td>${esc(p.naam)}</td><td>${p.goals}/${p.schoten}</td><td>${p.pct}%</td></tr>`).join('')}
       </tbody></table></div>
-      <div><p class="zacht" style="text-align:center;margin-top:0">Doelkaart (gezien vanuit de schutter)</p>
-        <div class="doel-raster doelkaart">${s.perZone.map(z => {
-          const sterkte = Math.round(((z.goals + z.gestopt) / max) * 60);
-          return `<div class="vak" style="background:color-mix(in srgb, var(--goed) ${z.goals + z.gestopt ? Math.max(12, Math.round(sterkte * (z.goals / Math.max(1, z.goals + z.gestopt)))) : 0}%, var(--kaart))">
-            ${z.goals + z.gestopt ? `<span><b>${z.goals}</b>${z.gestopt ? `${z.gestopt} gestopt` : 'goal' + (z.goals === 1 ? '' : 's')}</span>` : ''}</div>`;
-        }).join('')}</div></div>
-    </div>${extra}</section>`;
+      <div><p class="zacht" style="text-align:center;margin-top:0">Doelkaart (gezien vanuit de schutter)</p>${doelkaartHtml(s)}</div>
+    </div>`;
+  const perPos = posities.map(p => {
+    const st = schotStats(events.filter(e => e.positie === p.code));
+    const zonder = st.schoten - st.perZone.reduce((t, z) => t + z.goals + z.gestopt, 0);
+    return blok(p.code, `<p>Vanaf <b>${esc(p.naam)}</b>: <b>${st.goals}</b> goals op <b>${st.schoten}</b> schoten · <b>${st.pct}%</b></p>
+      <p class="zacht" style="text-align:center;margin:0 0 .3rem">Waar in het doel (gezien vanuit de schutter)</p>${doelkaartHtml(st)}
+      ${zonder ? `<p class="zacht" style="font-size:.85rem;text-align:center">${zonder} schot(en) naast of zonder plek in het doel</p>` : ''}`, false);
+  }).join('');
+  const knoppen = posities.length > 1 ? `<div class="chips pos-filter" data-pos-filter="${nr}">
+    <button class="actief" data-pos="alle">Alle</button>${posities.map(p => `<button data-pos="${p.code}">${esc(p.naam)} <small>${p.schoten}</small></button>`).join('')}</div>` : '';
+  return `<section class="kaart"><h3>${titel}</h3>${knoppen}${blok('alle', alle, true)}${perPos}${extra}</section>`;
 }
+
+// Eén keer: klik op een positie toont enkel dat blok van die kaart
+document.addEventListener('click', e => {
+  const knop = e.target.closest('[data-pos-filter] [data-pos]');
+  if (!knop) return;
+  const balk = knop.closest('[data-pos-filter]');
+  const nr = balk.dataset.posFilter;
+  balk.querySelectorAll('[data-pos]').forEach(b => b.classList.toggle('actief', b === knop));
+  document.querySelectorAll(`[data-pos-blok^="${nr}:"]`).forEach(b => { b.hidden = b.dataset.posBlok !== `${nr}:${knop.dataset.pos}`; });
+});
 
 // Doelman: van waar wordt er op hem geschoten, waar redt hij, per schutter en per training
 function keeperHtml(alsDoelman, dmRapport) {
