@@ -1,29 +1,37 @@
-// Trainer: live statistieken van een wedstrijd, ververst automatisch terwijl de watcher ingeeft.
+// Statistieken van een wedstrijd (live ingegeven), ververst automatisch terwijl de watcher ingeeft.
+// Trainer: via de wedstrijd. Heren 1: ook voor spelers, via Ploegstats.
 import { sb, q } from '../supabase.js';
 import { toon, esc, laden, bijVerlaten } from '../ui.js';
-import { PLOEGNAAM } from '../config.js';
+import { PLOEGNAAM, PLOEG } from '../config.js';
+import { heeftFunctie } from '../lib/ploeg.js';
+import { sessie } from '../app.js';
 import {
-  scoreUitEvents, schotStats, resultaatVerdeling, filterHelft, actieveStraffen, formatKlok, klokSeconden, telSoort,
+  scoreUitEvents, schotStats, resultaatVerdeling, filterHelft, actieveStraffen, formatKlok, klokSeconden, telSoort, keeperStats,
 } from '../lib/live.js';
 
 const ZONE_PIJL = ['↖', '↑', '↗', '←', '•', '→', '↙', '↓', '↘'];
 
 export async function statsView(matchId) {
   laden();
+  const trainer = sessie.rol === 'trainer';
   let [match, spelers, events] = await Promise.all([
     q(sb.from('matches').select('*').eq('id', matchId).maybeSingle()),
-    q(sb.from('players').select('id, naam, rugnummer').order('rugnummer', { nullsFirst: false }).order('naam')),
+    // Spelers zien enkel naam en rugnummer van ploegmaten (geen e-mailadressen)
+    trainer ? q(sb.from('players').select('id, naam, rugnummer').order('rugnummer', { nullsFirst: false }).order('naam'))
+      : q(sb.rpc('ploeg_spelers')).then(r => r ?? []),
     q(sb.from('match_events').select('*').eq('match_id', matchId)).catch(err => {
       throw new Error(/match_events|schema cache/i.test(err.message) ? 'Voer eerst supabase/update-5-live.sql uit in Supabase.' : err.message);
     }),
   ]);
   if (!match) throw new Error('Deze wedstrijd bestaat niet (meer).');
+  // Heren 1: thuisploeg links op het scorebord
+  const thuisLinks = !heeftFunctie(PLOEG, 'keeperLive') || match.thuis !== false;
   let helft = 0;              // 0 = hele match
   let laatsteUpdate = new Date();
 
-  toon(`<a class="terug" href="#/wedstrijd/${match.id}">← Wedstrijd</a>
+  toon(`${trainer ? `<a class="terug" href="#/wedstrijd/${match.id}">← Wedstrijd</a>` : '<a class="terug" href="#/ploegstats">← Ploegstats</a>'}
     <section class="scorebord">
-      <div class="ploegen"><span>${esc(PLOEGNAAM)}</span><b id="sScore">0 – 0</b><span>${esc(match.tegenstander)}</span></div>
+      <div class="ploegen"><span>${esc(thuisLinks ? PLOEGNAAM : match.tegenstander)}</span><b id="sScore">0 – 0</b><span>${esc(thuisLinks ? match.tegenstander : PLOEGNAAM)}</span></div>
       <div class="klokrij"><span id="sHelft"></span><b id="sKlok">–</b></div>
       <div id="sStraffen" class="straffen"></div>
     </section>
@@ -49,9 +57,29 @@ export async function statsView(matchId) {
     document.getElementById('sLive').textContent = `● live · bijgewerkt ${sec < 5 ? 'zonet' : `${sec} s geleden`}`;
   }
 
+  // Keepers, 2 min en time-outs (enkel als er iets van ingegeven is)
+  function extraTegels(ev) {
+    const twee = telSoort(ev, 'twee_min'), tweeTegen = telSoort(ev, 'twee_min_tegen');
+    const to = telSoort(ev, 'time_out'), toTegen = telSoort(ev, 'time_out_tegen');
+    const red = telSoort(ev, 'redding_keeper');
+    return [
+      red ? `<div class="stat"><div class="titel">Reddingen keeper</div><div class="waarde ok-kleur">${red}</div><small class="zacht">op ${red + telSoort(ev, 'tegengoal')} schoten op doel</small></div>` : '',
+      twee || tweeTegen ? `<div class="stat"><div class="titel">2 minuten</div><div class="waarde">${twee}</div><small class="zacht">tegenstander ${tweeTegen}</small></div>` : '',
+      to || toTegen ? `<div class="stat"><div class="titel">Time-outs</div><div class="waarde">${to}</div><small class="zacht">tegenstander ${toTegen}</small></div>` : '',
+    ].join('');
+  }
+  function keepersHtml(ev) {
+    const k = keeperStats(ev).filter(r => r.schoten);
+    if (!k.length || !ev.some(e => e.soort === 'redding_keeper')) return '';
+    return `<section class="kaart"><h3>🧤 Keepers</h3>
+      <table class="tabel"><thead><tr><th>Keeper</th><th>Reddingen</th><th>Tegengoals</th><th>Op doel</th><th>% gestopt</th></tr></thead>
+      <tbody>${k.map(r => `<tr><td>${esc(r.player_id ? kort(naam(r.player_id)) : 'Onbekend')}</td><td><b>${r.reddingen}</b></td><td>${r.tegen}</td><td>${r.schoten}</td><td>${r.pct ?? '–'}${r.pct != null ? '%' : ''}</td></tr>`).join('')}</tbody></table>
+    </section>`;
+  }
+
   function teken() {
     const s = scoreUitEvents(events);
-    document.getElementById('sScore').textContent = `${s.voor} – ${s.tegen}`;
+    document.getElementById('sScore').textContent = thuisLinks ? `${s.voor} – ${s.tegen}` : `${s.tegen} – ${s.voor}`;
     const ev = filterHelft(events, helft);
     const v = resultaatVerdeling(ev);
     const st = schotStats(ev);
@@ -79,6 +107,7 @@ export async function statsView(matchId) {
         <div class="stat"><div class="titel">Mis (naast/over/paal)</div><div class="waarde rood">${pctTekst(v.mis.pct)}</div><small class="zacht">${v.mis.aantal} missers</small></div>
         <div class="stat"><div class="titel">Balverlies</div><div class="waarde">${telSoort(ev, 'balverlies')}</div></div>
         <div class="stat"><div class="titel">Tegengoals</div><div class="waarde">${sc.tegen}</div></div>
+        ${extraTegels(ev)}
       </div>
       <div class="verdeling" title="Goals / reddingen / missers">
         <span class="v-goal" style="flex:${v.goal.aantal}"></span><span class="v-redding" style="flex:${v.redding.aantal}"></span><span class="v-mis" style="flex:${v.mis.aantal}"></span>
@@ -102,6 +131,7 @@ export async function statsView(matchId) {
         </section>
       </div>
 
+      ${keepersHtml(ev)}
       <section class="kaart"><h3>Per speler</h3>
         <table class="tabel"><thead><tr><th>Speler</th><th>Goals</th><th>Schoten</th><th>%</th><th>Gestopt</th><th>Mis</th><th>Balverlies</th><th>2 min</th></tr></thead>
         <tbody>${perSpeler.map(({ sp, r, straf, verlies }) => `<tr><td>${esc(kort(sp))}</td><td><b>${r.goal.aantal}</b></td><td>${r.schoten}</td>

@@ -53,7 +53,7 @@ function wisselLink() {
 }
 
 // Versie van de site (zichtbaar onderaan in "Meer"), handig om te zien of een gsm de nieuwste versie heeft
-export const VERSIE = '2026-12-02.10';
+export const VERSIE = '2026-12-02.11';
 
 document.title = (IS_TEST ? 'TEST · ' : '') + PLOEGNAAM;
 if (IS_TEST) document.body.classList.add('testversie');
@@ -308,6 +308,7 @@ async function route() {
       if (pad === 'systeem') return await systeemView(a);
       if (pad === 'schieten') return await schietenView();
       if (pad === 'ploegstats') return await ploegstatsView();
+      if (pad === 'stats' && heeftFunctie(PLOEG, 'ploegstats')) return await statsView(a);
       return await homeView();
     }
     switch (pad) {
