@@ -94,7 +94,7 @@ export async function liveView(matchId) {
     if (e.soort === 'redding_keeper') return `🧤 <span class="ok">Redding</span> <b>${esc(kort(spelerVan(e.player_id)))}</b>`;
     if (e.soort === 'twee_min_tegen') return `2 min ${esc(match.tegenstander)}`;
     if (e.soort === 'twee_min') return `2 min <b>${esc(kort(spelerVan(e.player_id)))}</b>`;
-    if (e.soort === 'balverlies') return `Balverlies <b>${esc(kort(spelerVan(e.player_id)))}</b>`;
+    if (e.soort === 'balverlies') return e.player_id ? `Balverlies <b>${esc(kort(spelerVan(e.player_id)))}</b>` : 'Balverlies';
     const res = e.resultaat === 'goal' ? '<span class="ok">GOAL</span>' : esc(RESULTATEN[e.resultaat] || '');
     return `<b>${esc(kort(spelerVan(e.player_id)))}</b>${e.positie ? ` · ${esc(positieNaam(e.positie))}` : ''} → ${res} ${e.doelzone ? ZONE_PIJL[e.doelzone - 1] : ''}`;
   }
@@ -239,6 +239,8 @@ export async function liveView(matchId) {
   const kVerlies = document.getElementById('kVerlies');
   if (kVerlies) kVerlies.onclick = () => {
     const m = nuKlok();
+    // Simpele versie: gewoon balverlies noteren, zonder te vragen wie
+    if (simpel) { bewaar({ soort: 'balverlies', helft: m.helft, seconde: m.seconde }); melding('Balverlies genoteerd'); return; }
     kiesSpeler('Wie verloor de bal?', '', id => {
       bewaar({ soort: 'balverlies', player_id: id, helft: m.helft, seconde: m.seconde }); sluit();
     });

@@ -67,7 +67,7 @@ const WOORDEN = {
   'Niets om ongedaan te maken.': 'Rien à annuler.',
   '🧤 Keeper pakt': '🧤 Arrêt gardien', 'Goal tegenstander': 'But adversaire', 'Welke keeper staat in doel?': 'Quel gardien est dans le but ?', 'Er is nog geen speler met de positie': "Il n'y a encore aucun joueur avec la position", 'Doelman': 'Gardien', 'Vraag de trainer om de keeper(s) de positie Doelman te geven.': "Demande à l'entraîneur de donner la position Gardien au(x) gardien(s).",
   '🧤 Kies de keeper in doel': '🧤 Choisis le gardien dans le but', '🧤 In doel:': '🧤 Dans le but :', 'wissel': 'changer', 'Simpel': 'Simple', 'Uitgebreid': 'Détaillé', 'Goal / mis': 'But / raté', 'Gemist': 'Raté',
-  'Redding keeper genoteerd': 'Arrêt du gardien noté', 'Goal tegenstander genoteerd': 'But adverse noté', '· keeper': '· gardien', 'Laatste actie ongedaan gemaakt': 'Dernière action annulée',
+  'Redding keeper genoteerd': 'Arrêt du gardien noté', 'Balverlies genoteerd': 'Perte de balle notée', 'Goal tegenstander genoteerd': 'But adverse noté', '· keeper': '· gardien', 'Laatste actie ongedaan gemaakt': 'Dernière action annulée',
 };
 
 const MAANDEN = { januari: 'janvier', februari: 'février', maart: 'mars', april: 'avril', mei: 'mai', juni: 'juin', juli: 'juillet',
