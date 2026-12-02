@@ -1,13 +1,13 @@
 // Banner bovenaan de startpagina: ploegfoto met de lijnen van het handbalveld, ploegnaam en balans van het seizoen.
 import { sb, q } from '../supabase.js';
 import { esc, melding } from '../ui.js';
-import { PLOEGNAAM } from '../config.js';
+import { PLOEGNAAM, PLOEG } from '../config.js';
 import { ploegFotoUrl, uploadPloegFoto } from '../foto.js';
 import { gekozenSeizoen, opSeizoen } from '../seizoen-keuze.js';
 
 // Officiële ploegfoto die met de site meekomt; een foto die de trainer uploadt krijgt voorrang
-const STANDAARD_FOTO = 'img/ploeg.jpg';
-const STANDAARD_CREDIT = 'Denis Luyten';
+const STANDAARD_FOTO = PLOEG.standaardFoto;
+const STANDAARD_CREDIT = PLOEG.fotoCredit;
 
 // 6-meterlijn (volle lijn) en 9-meterlijn (stippellijn) rond het doel, zoals op de vloer van de sporthal
 const VELDLIJNEN = `<svg class="veldlijnen" viewBox="0 0 400 150" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
@@ -23,7 +23,7 @@ export async function heroHtml({ groet, trainer = false }) {
     q(sb.from('matches').select('datum, score_voor, score_tegen').not('score_voor', 'is', null)).catch(() => []),
   ]);
   // Volledig adres: een relatief pad in een CSS-variabele zou vanuit css/ opgezocht worden
-  const foto = eigenFoto || new URL(STANDAARD_FOTO, location.href).href;
+  const foto = eigenFoto || (STANDAARD_FOTO ? new URL(STANDAARD_FOTO, location.href).href : null);
   const gespeeld = opSeizoen(matchen, m => m.datum);
   const w = gespeeld.filter(m => m.score_voor > m.score_tegen).length;
   const g = gespeeld.filter(m => m.score_voor === m.score_tegen).length;
@@ -38,8 +38,8 @@ export async function heroHtml({ groet, trainer = false }) {
       <p class="held-seizoen">${seizoen}</p>
       ${gespeeld.length ? `<p class="balans"><span><b>${w}</b> gewonnen</span><span><b>${g}</b> gelijk</span><span><b>${v}</b> verloren</span></p>` : ''}
     </div>
-    ${eigenFoto ? '' : `<p class="held-credit">📷 ${esc(STANDAARD_CREDIT)}</p>`}
-    ${trainer ? `<button class="held-foto-knop" id="ploegFotoKies">${eigenFoto ? 'Ploegfoto wijzigen' : 'Andere ploegfoto'}</button>
+    ${eigenFoto || !STANDAARD_CREDIT ? '' : `<p class="held-credit">📷 ${esc(STANDAARD_CREDIT)}</p>`}
+    ${trainer ? `<button class="held-foto-knop" id="ploegFotoKies">${eigenFoto ? 'Ploegfoto wijzigen' : foto ? 'Andere ploegfoto' : 'Ploegfoto toevoegen'}</button>
       <input type="file" id="ploegFotoBestand" accept="image/*" hidden>` : ''}
   </section>`;
 }

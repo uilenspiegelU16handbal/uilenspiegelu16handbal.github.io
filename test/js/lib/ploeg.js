@@ -10,6 +10,7 @@ export const PLOEGEN = {
     anonKey: 'sb_publishable_fBhqEW10hCXuCQ5JFWjlrw_Ht6N7v7j',
     opslagSleutel: null,                // standaard: bestaande inlogsessies blijven werken
     dataBestand: 'clubee.json',
+    standaardFoto: 'img/ploeg.jpg', fotoCredit: 'Denis Luyten',   // ploegfoto tot de trainer er een uploadt
     functies: ALLES,
   },
   heren1: {
@@ -18,6 +19,7 @@ export const PLOEGEN = {
     anonKey: 'sb_publishable_BiEfnFRE20TYUxUf3FB6Ww_Ana8NT1P',
     opslagSleutel: 'sb-heren1',       // eigen inlogsessie, los van U16
     dataBestand: 'clubee-heren1.json',
+    standaardFoto: null, fotoCredit: null,                        // geen eigen standaardfoto: trainer uploadt er een
     functies: { rapporten: false, xp: false, trainingen: false, schieten: false, playbook: false, opstelling: false, ploegstats: true, keeperLive: true },
   },
 };
