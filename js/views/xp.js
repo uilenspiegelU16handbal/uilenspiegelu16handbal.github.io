@@ -3,7 +3,7 @@ import { sb, q } from '../supabase.js';
 import { toon, esc, laden } from '../ui.js';
 import { berekenXP, levelVan, XP } from '../lib/xp.js';
 import { opSeizoen, gekozenSeizoen } from '../seizoen-keuze.js';
-import { berekenBadges, BADGES } from '../lib/badges.js';
+import { berekenBadges, BADGES, isDoelman } from '../lib/badges.js';
 import { melding } from '../ui.js';
 
 // Schoten met de gevraagde plek (kolom bestaat pas na update-19; anders zonder)
@@ -37,8 +37,11 @@ async function gegevens(filterSpeler, filterKeeper = null, alle = false) {
 }
 
 export async function xpVanSpeler(playerId, { alleSeizoenen = false } = {}) {
-  const d = await gegevens(qb => qb.eq('player_id', playerId), qb => qb.eq('doelman_id', playerId), alleSeizoenen);
-  return { ...berekenXP(d), badges: berekenBadges(d) };
+  const [d, speler] = await Promise.all([
+    gegevens(qb => qb.eq('player_id', playerId), qb => qb.eq('doelman_id', playerId), alleSeizoenen),
+    q(sb.from('players').select('positie').eq('id', playerId).maybeSingle()).catch(() => null),
+  ]);
+  return { ...berekenXP(d), badges: berekenBadges(d, { doelman: isDoelman(speler) }) };
 }
 
 // Rij met badges: behaalde in kleur, de rest grijs met hoe ver je staat
@@ -78,13 +81,13 @@ export function xpKaartHtml(r, { link = null } = {}) {
 export async function xpRanglijstView() {
   laden();
   const [spelers, d] = await Promise.all([
-    q(sb.from('players').select('id, naam, rugnummer')),
+    q(sb.from('players').select('id, naam, rugnummer, positie')),
     gegevens(qb => qb),
   ]);
   const lijst = spelers.map(s => {
     const eigen = Object.fromEntries(Object.entries(d).map(([k, lijst]) => [k, lijst.filter(x => (k === 'tegen' ? x.doelman_id : x.player_id) === s.id)]));
     const r = berekenXP(eigen);
-    const badges = berekenBadges(eigen).filter(b => b.behaald);
+    const badges = berekenBadges(eigen, { doelman: isDoelman(s) }).filter(b => b.behaald);
     return { s, r, l: levelVan(r.totaal), badges };
   }).sort((a, b) => b.r.totaal - a.r.totaal);
   const medaille = i => ['🥇', '🥈', '🥉'][i] || `${i + 1}.`;
