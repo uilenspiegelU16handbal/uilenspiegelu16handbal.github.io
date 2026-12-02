@@ -713,3 +713,13 @@ label.vinkje input { width: auto; margin: 0; flex: none; }
 .live-knop.to-knop small { font: 600 .7rem var(--body); text-transform: none; opacity: .75; max-width: 100%;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .live-knop.to-knop:disabled { opacity: .35; }
+
+/* Time-out: 1 minuut aftellen over het hele scherm, daarna een grote hervatknop */
+.to-scherm { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1.2rem;
+  background: rgba(10, 12, 16, .92); }
+.to-scherm[hidden] { display: none; }
+.to-binnen { display: grid; justify-items: center; gap: 1rem; text-align: center; width: min(420px, 100%); }
+.to-wie { margin: 0; font: 700 1.2rem var(--body); }
+.to-teller { font: 800 6rem/1 var(--display); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.to-scherm.klaar .to-teller { color: var(--goed); font-size: 3.5rem; }
+.to-hervat { width: 100%; padding: 1.6rem .5rem; font-size: 1.8rem; }

@@ -73,7 +73,7 @@ const WOORDEN = {
   '🧤 Keepers': '🧤 Gardiens', 'Keeper': 'Gardien', 'Reddingen': 'Arrêts', 'Op doel': 'Cadrés', '% gestopt': '% arrêtés',
   'Van waar wordt geschoten?': "D'où tire-t-on ?", 'Waar in het doel?': 'Où dans le but ?', 'Per speler': 'Par joueur',
   'Gestopt': 'Arrêtés', 'live': 'live', 'klok niet gestart': 'chrono pas démarré', 'Oranje = goal, grijs = gestopt of mis.': 'Orange = but, gris = arrêté ou raté.',
-  'Gescoord / op doel (goal + redding), gezien vanuit de schutter.': 'Marqués / cadrés (but + arrêt), vu du tireur.', '⏱ Time-out': '⏱ Temps mort', 'Time-out': 'Temps mort', 'Time-out (wij)': 'Temps mort (nous)', 'Time-out tegenstander': 'Temps mort adversaire',
+  'Gescoord / op doel (goal + redding), gezien vanuit de schutter.': 'Marqués / cadrés (but + arrêt), vu du tireur.', '⏱ Time-out': '⏱ Temps mort', 'Time-out': 'Temps mort', '▶ Hervat match': '▶ Reprendre le match', 'Nu al hervatten': 'Reprendre maintenant', 'Klaar!': 'Terminé !', 'Time-out (wij)': 'Temps mort (nous)', 'Time-out tegenstander': 'Temps mort adversaire',
   'Redding keeper genoteerd': 'Arrêt du gardien noté', 'Balverlies genoteerd': 'Perte de balle notée', 'Goal tegenstander genoteerd': 'But adverse noté', '· keeper': '· gardien', 'Laatste actie ongedaan gemaakt': 'Dernière action annulée',
 };
 
