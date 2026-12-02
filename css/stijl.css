@@ -704,3 +704,9 @@ label.vinkje input { width: auto; margin: 0; flex: none; }
 @media (min-width: 1000px) { .met-klassement { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
 /* Simpele live-versie: Mis als grote knop, anders gekleurd dan "Goal tegenstander" */
 .live-knoppen .live-knop.mis { font-size: 1.5rem; background: #6b7280; }
+/* Heren 1 live: ploegnaam met time-outknop eronder */
+.ploeg-kant { display: flex; flex-direction: column; gap: .35rem; align-items: flex-start; min-width: 0; }
+.ploegen .ploeg-kant:last-child { align-items: flex-end; text-align: right; }
+.to-knop { font-size: .8rem; padding: .3rem .55rem; white-space: nowrap; }
+.to-knop small { opacity: .75; }
+.to-knop:disabled { opacity: .4; }
