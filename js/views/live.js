@@ -6,7 +6,7 @@ import { heeftFunctie } from '../lib/ploeg.js';
 import { isDoelman } from '../lib/badges.js';
 import {
   VELDPOSITIES, RESULTATEN, positieNaam, scoreUitEvents, actieveStraffen, formatKlok,
-  klokSeconden, startKlok, pauzeerKlok, volgendeHelft, huidigeKeeper,
+  klokSeconden, startKlok, pauzeerKlok, volgendeHelft, huidigeKeeper, wisselSelectie, spelersVoorMatch, MAX_SELECTIE,
 } from '../lib/live.js';
 import { sessie } from '../app.js';
 import { leesKlok, bewaarKlok, lokaleEvents, haalVanServer, voegToe, verwijder, synchroniseer, wachtend } from '../live-opslag.js';
@@ -39,10 +39,13 @@ export async function liveView(matchId) {
   // Heren 1: keeper in doel + "Keeper pakt"
   const metKeeper = heeftFunctie(PLOEG, 'keeperLive');
   const KEEPER_SLEUTEL = `keeper-${matchId}`;
-  // Enkel spelers met de positie Doelman kunnen in doel staan
-  const doelmannen = spelers.filter(isDoelman);
+  // Heren 1: selectie voor deze match (max 16). Tijdens de match kies je enkel uit de selectie.
+  let selectie = metKeeper ? (match.selectie || []) : [];
+  const kiesbaar = () => (metKeeper ? spelersVoorMatch(spelers, selectie) : spelers);
+  // Enkel spelers met de positie Doelman kunnen in doel staan (uit de selectie; zonder doelman in de selectie: alle doelmannen)
+  const doelmannen = () => { const k = kiesbaar().filter(isDoelman); return k.length ? k : spelers.filter(isDoelman); };
   let keeper = huidigeKeeper(events, localStorage.getItem(KEEPER_SLEUTEL));
-  if (keeper && !doelmannen.some(d => d.id === keeper)) keeper = null;
+  if (keeper && !doelmannen().some(d => d.id === keeper)) keeper = null;
   // Heren 1: simpele versie (wie scoorde/miste, keeper, 2 min) of uitgebreide (met plaats en doelzone)
   const simpel = metKeeper && localStorage.getItem('liveModus') !== 'uitgebreid';
   // Scorebord: links staat de thuisploeg (bij een uitmatch dus de tegenstander)
@@ -61,7 +64,7 @@ export async function liveView(matchId) {
         <button class="knop tweede klein" id="helftKnop">2e helft</button>
       </div>
       <div id="straffen" class="straffen"></div>
-      ${metKeeper ? '<button class="keeper-keuze" id="keeperKnop"></button>' : ''}
+      ${metKeeper ? '<div class="keeper-balk"><button class="keeper-keuze" id="selectieKnop"></button><button class="keeper-keuze" id="keeperKnop"></button></div>' : ''}
     </section>
     ${metKeeper ? `<div class="live-modus"><div class="tabs">
       <button data-modus="simpel" class="${simpel ? 'actief' : ''}">Simpel</button>
@@ -119,6 +122,8 @@ export async function liveView(matchId) {
   }
 
   function tekenKeeper() {
+    const sk = document.getElementById('selectieKnop');
+    if (sk) sk.innerHTML = selectie.length ? `👥 Selectie: <b>${selectie.length}/${MAX_SELECTIE}</b> <span class="zacht">wijzig</span>` : '👥 Kies de selectie';
     const k = document.getElementById('keeperKnop');
     if (k) k.innerHTML = keeper ? `🧤 In doel: <b>${esc(kort(spelerVan(keeper)))}</b> <span class="zacht">wissel</span>` : '🧤 Kies de keeper in doel';
   }
@@ -173,7 +178,7 @@ export async function liveView(matchId) {
     koppel();
   }
 
-  function kiesSpeler(titel, extraKnop, klaar, lijst = spelers) {
+  function kiesSpeler(titel, extraKnop, klaar, lijst = kiesbaar()) {
     toonPaneel(titel, `<div class="speler-tegels">${lijst.map(s => `
         <button class="speler-tegel" data-id="${s.id}"><b>${esc(s.rugnummer ?? '?')}</b><span>${esc(s.naam.split(' ')[0])}</span></button>`).join('')}
       ${extraKnop || ''}</div>`, () => {
@@ -270,7 +275,7 @@ export async function liveView(matchId) {
   document.getElementById('toZij')?.addEventListener('click', () => timeOut('time_out_tegen', match.tegenstander));
   // Keeper kiezen: keepers (positie Doelman) eerst
   function kiesKeeper(daarna) {
-    if (!doelmannen.length) {
+    if (!doelmannen().length) {
       toonPaneel('Welke keeper staat in doel?', `<p>Er is nog geen speler met de positie <b>Doelman</b>. ${sessie.rol === 'trainer'
         ? 'Geef de keeper(s) eerst de positie Doelman bij <a href="#/spelers">Spelers</a>.' : 'Vraag de trainer om de keeper(s) de positie Doelman te geven.'}</p>`, () => {});
       return;
@@ -279,8 +284,42 @@ export async function liveView(matchId) {
       keeper = id; localStorage.setItem(KEEPER_SLEUTEL, id);
       sluit(); tekenKeeper();
       daarna?.();
-    }, doelmannen);
+    }, doelmannen());
   }
+
+  // Selectie: spelers aan- en uitvinken (max 16), dan opslaan voor iedereen die deze match volgt
+  function kiesSelectie(daarna) {
+    let keuze = [...selectie];
+    const teken = () => toonPaneel(`Selectie <span class="zacht">${keuze.length}/${MAX_SELECTIE}</span>`, `
+      ${daarna ? '<p style="margin-top:0"><b>Kies eerst de selectie, daarna start de match.</b></p>' : ''}
+      <p class="zacht" style="margin-top:0">Tik de spelers aan die op het wedstrijdblad staan (spelers + bank, maximum ${MAX_SELECTIE}).</p>
+      <div class="speler-tegels">${spelers.map(s => `<button class="speler-tegel${keuze.includes(s.id) ? ' gekozen' : ''}" data-sel="${s.id}">
+        <b>${esc(s.rugnummer ?? '?')}</b><span>${esc(s.naam.split(' ')[0])}${isDoelman(s) ? ' 🧤' : ''}</span></button>`).join('')}</div>
+      <div class="rij" style="margin-top:1rem"><button class="knop" id="selOpslaan">Selectie opslaan</button>
+        ${keuze.length ? '<button class="knop tweede" id="selLeeg">Alles uit</button>' : ''}</div>`, () => {
+      paneel.querySelectorAll('[data-sel]').forEach(b => b.onclick = () => {
+        const r = wisselSelectie(keuze, b.dataset.sel);
+        if (r.vol) return melding(`Maximum ${MAX_SELECTIE} spelers in de selectie.`, 'fout');
+        keuze = r.selectie; teken();
+      });
+      const leeg = document.getElementById('selLeeg');
+      if (leeg) leeg.onclick = () => { keuze = []; teken(); };
+      document.getElementById('selOpslaan').onclick = async () => {
+        try {
+          await q(sb.rpc('zet_selectie', { wedstrijd: matchId, spelers: keuze }));
+          selectie = keuze;
+          if (keeper && !doelmannen().some(d => d.id === keeper)) { keeper = null; localStorage.removeItem(KEEPER_SLEUTEL); }
+          sluit(); tekenKeeper();
+          melding('Selectie opgeslagen');
+          daarna?.();
+        } catch (err) {
+          melding(/zet_selectie|schema cache/i.test(err.message) ? 'Voer eerst supabase/update-23-selectie.sql uit in Supabase.' : err.message, 'fout');
+        }
+      };
+    });
+    teken();
+  }
+  document.getElementById('selectieKnop')?.addEventListener('click', () => kiesSelectie());
   // Actie van de tegenstander, gekoppeld aan de keeper in doel (eerst kiezen als er nog geen is)
   function keeperActie(soort, tekst) {
     const m = nuKlok();
@@ -324,9 +363,15 @@ export async function liveView(matchId) {
     verwijder(matchId, laatste.id); tekenAlles(); stuur();
     melding('Laatste actie ongedaan gemaakt');
   };
-  document.getElementById('klokKnop').onclick = () => {
+  const startStop = () => {
     klok = klok.sinds != null ? pauzeerKlok(klok, Date.now()) : startKlok(klok, Date.now());
     deelKlok(); tekenKlok();
+  };
+  // Heren 1: voor de match start eerst de selectie (max 16) en de keeper in doel kiezen
+  document.getElementById('klokKnop').onclick = () => {
+    if (metKeeper && klok.sinds == null && !selectie.length) return kiesSelectie(() => (keeper ? startStop() : kiesKeeper(startStop)));
+    if (metKeeper && klok.sinds == null && !keeper) return kiesKeeper(startStop);
+    startStop();
   };
   document.getElementById('helftKnop').onclick = () => {
     if (!confirm(`Naar de ${klok.helft + 1}e helft? De klok begint dan opnieuw op 0:00.`)) return;

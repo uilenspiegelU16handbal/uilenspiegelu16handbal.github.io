@@ -63,7 +63,10 @@ export async function statsView(matchId) {
     const to = telSoort(ev, 'time_out'), toTegen = telSoort(ev, 'time_out_tegen');
     const red = telSoort(ev, 'redding_keeper');
     return [
-      red ? `<div class="stat"><div class="titel">Reddingen keeper</div><div class="waarde ok-kleur">${red}</div><small class="zacht">op ${red + telSoort(ev, 'tegengoal')} schoten op doel</small></div>` : '',
+      red ? (() => {
+        const opDoel = red + telSoort(ev, 'tegengoal');
+        return `<div class="stat"><div class="titel">Gestopt door onze keeper</div><div class="waarde ok-kleur">${Math.round((100 * red) / opDoel)}%</div><small class="zacht">${red} reddingen op ${opDoel} schoten op doel</small></div>`;
+      })() : '',
       twee || tweeTegen ? `<div class="stat"><div class="titel">2 minuten</div><div class="waarde">${twee}</div><small class="zacht">tegenstander ${tweeTegen}</small></div>` : '',
       to || toTegen ? `<div class="stat"><div class="titel">Time-outs</div><div class="waarde">${to}</div><small class="zacht">tegenstander ${toTegen}</small></div>` : '',
     ].join('');
@@ -103,7 +106,7 @@ export async function statsView(matchId) {
       <div class="stats">
         <div class="stat"><div class="titel">Schoten</div><div class="waarde">${v.schoten}</div></div>
         <div class="stat"><div class="titel">Goals</div><div class="waarde ok-kleur">${pctTekst(v.goal.pct)}</div><small class="zacht">${v.goal.aantal} goals</small></div>
-        <div class="stat"><div class="titel">Gestopt door keeper</div><div class="waarde beter-kleur">${pctTekst(v.redding.pct)}</div><small class="zacht">${v.redding.aantal} reddingen</small></div>
+        <div class="stat"><div class="titel">Gestopt door hun keeper</div><div class="waarde beter-kleur">${pctTekst(v.redding.pct)}</div><small class="zacht">${v.redding.aantal} reddingen</small></div>
         <div class="stat"><div class="titel">Mis (naast/over/paal)</div><div class="waarde rood">${pctTekst(v.mis.pct)}</div><small class="zacht">${v.mis.aantal} missers</small></div>
         <div class="stat"><div class="titel">Balverlies</div><div class="waarde">${telSoort(ev, 'balverlies')}</div></div>
         <div class="stat"><div class="titel">Tegengoals</div><div class="waarde">${sc.tegen}</div></div>
@@ -132,6 +135,7 @@ export async function statsView(matchId) {
       </div>
 
       ${keepersHtml(ev)}
+      ${match.selectie?.length ? `<section class="kaart"><h3>👥 Selectie <span class="zacht">${match.selectie.length}</span></h3><p>${spelers.filter(s => match.selectie.includes(s.id)).map(s => esc(kort(s))).join(' · ')}</p></section>` : ''}
       <section class="kaart"><h3>Per speler</h3>
         <table class="tabel"><thead><tr><th>Speler</th><th>Goals</th><th>Schoten</th><th>%</th><th>Gestopt</th><th>Mis</th><th>Balverlies</th><th>2 min</th></tr></thead>
         <tbody>${perSpeler.map(({ sp, r, straf, verlies }) => `<tr><td>${esc(kort(sp))}</td><td><b>${r.goal.aantal}</b></td><td>${r.schoten}</td>
