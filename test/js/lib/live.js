@@ -157,3 +157,19 @@ export function huidigeKeeper(events, bewaard) {
     .sort((a, b) => (a.helft - b.helft) || (a.seconde - b.seconde)).pop();
   return laatste?.player_id ?? null;
 }
+
+// ---------- Selectie voor een match (Heren 1): wie staat op het wedstrijdblad ----------
+export const MAX_SELECTIE = 16;
+
+// Speler aan- of uitvinken; boven het maximum gebeurt er niets (vol = true)
+export function wisselSelectie(selectie, id, max = MAX_SELECTIE) {
+  const lijst = selectie || [];
+  if (lijst.includes(id)) return { selectie: lijst.filter(x => x !== id), vol: false };
+  if (lijst.length >= max) return { selectie: lijst, vol: true };
+  return { selectie: [...lijst, id], vol: false };
+}
+
+// Spelers die je tijdens de match kunt kiezen: de selectie, of iedereen als er (nog) geen selectie is
+export function spelersVoorMatch(spelers, selectie) {
+  return selectie?.length ? spelers.filter(s => selectie.includes(s.id)) : spelers;
+}
