@@ -288,9 +288,10 @@ export async function liveView(matchId) {
   }
 
   // Selectie: spelers aan- en uitvinken (max 16), dan opslaan voor iedereen die deze match volgt
-  function kiesSelectie() {
+  function kiesSelectie(daarna) {
     let keuze = [...selectie];
     const teken = () => toonPaneel(`Selectie <span class="zacht">${keuze.length}/${MAX_SELECTIE}</span>`, `
+      ${daarna ? '<p style="margin-top:0"><b>Kies eerst de selectie, daarna start de match.</b></p>' : ''}
       <p class="zacht" style="margin-top:0">Tik de spelers aan die op het wedstrijdblad staan (spelers + bank, maximum ${MAX_SELECTIE}).</p>
       <div class="speler-tegels">${spelers.map(s => `<button class="speler-tegel${keuze.includes(s.id) ? ' gekozen' : ''}" data-sel="${s.id}">
         <b>${esc(s.rugnummer ?? '?')}</b><span>${esc(s.naam.split(' ')[0])}${isDoelman(s) ? ' 🧤' : ''}</span></button>`).join('')}</div>
@@ -310,6 +311,7 @@ export async function liveView(matchId) {
           if (keeper && !doelmannen().some(d => d.id === keeper)) { keeper = null; localStorage.removeItem(KEEPER_SLEUTEL); }
           sluit(); tekenKeeper();
           melding('Selectie opgeslagen');
+          daarna?.();
         } catch (err) {
           melding(/zet_selectie|schema cache/i.test(err.message) ? 'Voer eerst supabase/update-23-selectie.sql uit in Supabase.' : err.message, 'fout');
         }
@@ -317,7 +319,7 @@ export async function liveView(matchId) {
     });
     teken();
   }
-  document.getElementById('selectieKnop')?.addEventListener('click', kiesSelectie);
+  document.getElementById('selectieKnop')?.addEventListener('click', () => kiesSelectie());
   // Actie van de tegenstander, gekoppeld aan de keeper in doel (eerst kiezen als er nog geen is)
   function keeperActie(soort, tekst) {
     const m = nuKlok();
@@ -361,9 +363,15 @@ export async function liveView(matchId) {
     verwijder(matchId, laatste.id); tekenAlles(); stuur();
     melding('Laatste actie ongedaan gemaakt');
   };
-  document.getElementById('klokKnop').onclick = () => {
+  const startStop = () => {
     klok = klok.sinds != null ? pauzeerKlok(klok, Date.now()) : startKlok(klok, Date.now());
     deelKlok(); tekenKlok();
+  };
+  // Heren 1: voor de match start eerst de selectie (max 16) en de keeper in doel kiezen
+  document.getElementById('klokKnop').onclick = () => {
+    if (metKeeper && klok.sinds == null && !selectie.length) return kiesSelectie(() => (keeper ? startStop() : kiesKeeper(startStop)));
+    if (metKeeper && klok.sinds == null && !keeper) return kiesKeeper(startStop);
+    startStop();
   };
   document.getElementById('helftKnop').onclick = () => {
     if (!confirm(`Naar de ${klok.helft + 1}e helft? De klok begint dan opnieuw op 0:00.`)) return;
