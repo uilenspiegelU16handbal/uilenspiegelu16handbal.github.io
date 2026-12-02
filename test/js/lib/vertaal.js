@@ -68,7 +68,7 @@ const WOORDEN = {
   '🧤 Keeper pakt': '🧤 Arrêt gardien', 'Goal tegenstander': 'But adversaire', 'Welke keeper staat in doel?': 'Quel gardien est dans le but ?', 'Er is nog geen speler met de positie': "Il n'y a encore aucun joueur avec la position", 'Doelman': 'Gardien', 'Vraag de trainer om de keeper(s) de positie Doelman te geven.': "Demande à l'entraîneur de donner la position Gardien au(x) gardien(s).",
   '🧤 Kies de keeper in doel': '🧤 Choisis le gardien dans le but', '🧤 In doel:': '🧤 Dans le but :', 'wissel': 'changer', 'Simpel': 'Simple', 'Uitgebreid': 'Détaillé', 'Goal / mis': 'But / raté', 'Gemist': 'Raté', 'Goal': 'But', 'Mis': 'Raté', 'Wie scoorde?': 'Qui a marqué ?', 'Wie miste?': 'Qui a raté ?',
   // matchstats
-  '← Ploegstats': '← Stats équipe', 'Hele match': 'Match entier', '1e helft': '1re mi-temps', 'Schoten': 'Tirs', 'Gestopt door keeper': 'Arrêtés par le gardien',
+  '← Ploegstats': '← Stats équipe', 'Hele match': 'Match entier', '1e helft': '1re mi-temps', 'Schoten': 'Tirs', 'Gestopt door keeper': 'Arrêtés par le gardien', 'Gestopt door hun keeper': 'Arrêtés par leur gardien', 'Gestopt door onze keeper': 'Arrêtés par notre gardien',
   'Tegengoals': 'Buts encaissés', 'Reddingen keeper': 'Arrêts du gardien', '2 minuten': '2 minutes', 'Time-outs': 'Temps morts',
   '🧤 Keepers': '🧤 Gardiens', 'Keeper': 'Gardien', 'Reddingen': 'Arrêts', 'Op doel': 'Cadrés', '% gestopt': '% arrêtés',
   'Van waar wordt geschoten?': "D'où tire-t-on ?", 'Waar in het doel?': 'Où dans le but ?', 'Per speler': 'Par joueur',
@@ -92,6 +92,7 @@ const REGELS = [
   [/^⏱ Time-out (.+)$/, (_, w) => `⏱ Temps mort ${w}`],
   [/^Time-out (.+) · klok gepauzeerd$/, (_, w) => `Temps mort ${w} · chrono en pause`],
   [/^tegenstander (\d+)$/, (_, n) => `adversaire ${n}`],
+  [/^(\d+) reddingen op (\d+) schoten op doel$/, (_, r, n) => `${r} arrêts sur ${n} tirs cadrés`],
   [/^op (\d+) schoten op doel$/, (_, n) => `sur ${n} tirs cadrés`],
   [/^(\d+) (goals|reddingen|missers)$/, (_, n, w) => `${n} ${{ goals: 'buts', reddingen: 'arrêts', missers: 'ratés' }[w]}`],
   [/^● live · bijgewerkt (.+)$/, (_, w) => `● live · mis à jour ${w === 'zonet' ? "à l'instant" : w.replace('geleden', '').trim() + ' plus tôt'}`],
