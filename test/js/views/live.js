@@ -3,6 +3,7 @@ import { sb, q } from '../supabase.js';
 import { toon, esc, laden, melding, bijVerlaten } from '../ui.js';
 import { PLOEGNAAM, PLOEG } from '../config.js';
 import { heeftFunctie } from '../lib/ploeg.js';
+import { isDoelman } from '../lib/badges.js';
 import {
   VELDPOSITIES, RESULTATEN, positieNaam, scoreUitEvents, actieveStraffen, formatKlok,
   klokSeconden, startKlok, pauzeerKlok, volgendeHelft, huidigeKeeper,
@@ -38,7 +39,10 @@ export async function liveView(matchId) {
   // Heren 1: keeper in doel + "Keeper pakt"
   const metKeeper = heeftFunctie(PLOEG, 'keeperLive');
   const KEEPER_SLEUTEL = `keeper-${matchId}`;
+  // Enkel spelers met de positie Doelman kunnen in doel staan
+  const doelmannen = spelers.filter(isDoelman);
   let keeper = huidigeKeeper(events, localStorage.getItem(KEEPER_SLEUTEL));
+  if (keeper && !doelmannen.some(d => d.id === keeper)) keeper = null;
   // Heren 1: simpele versie (wie scoorde/miste, keeper, 2 min) of uitgebreide (met plaats en doelzone)
   const simpel = metKeeper && localStorage.getItem('liveModus') !== 'uitgebreid';
 
@@ -192,13 +196,17 @@ export async function liveView(matchId) {
   // ---------- Knoppen ----------
   document.getElementById('kSchot').onclick = schotFlow;
   // Keeper kiezen: keepers (positie Doelman) eerst
-  const keepersEerst = () => [...spelers].sort((a, b) => Number(/doelman/i.test(b.positie || '')) - Number(/doelman/i.test(a.positie || '')));
   function kiesKeeper(daarna) {
+    if (!doelmannen.length) {
+      toonPaneel('Welke keeper staat in doel?', `<p>Er is nog geen speler met de positie <b>Doelman</b>. ${sessie.rol === 'trainer'
+        ? 'Geef de keeper(s) eerst de positie Doelman bij <a href="#/spelers">Spelers</a>.' : 'Vraag de trainer om de keeper(s) de positie Doelman te geven.'}</p>`, () => {});
+      return;
+    }
     kiesSpeler('Welke keeper staat in doel?', '', id => {
       keeper = id; localStorage.setItem(KEEPER_SLEUTEL, id);
       sluit(); tekenKeeper();
       daarna?.();
-    }, keepersEerst());
+    }, doelmannen);
   }
   // Actie van de tegenstander, gekoppeld aan de keeper in doel (eerst kiezen als er nog geen is)
   function keeperActie(soort, tekst) {
