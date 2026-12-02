@@ -2838,7 +2838,7 @@
   {
    "clubee_id": 3054977,
    "datum": "2027-01-16",
-   "uur": "16:30",
+   "uur": "15:45",
    "status": "gepland",
    "thuis": "Uilenspiegel U16 VHV Q (U16 M)",
    "uit": "Hubo U16 VHV Q 2 (U16 M)",
@@ -2862,7 +2862,7 @@
   {
    "clubee_id": 3054979,
    "datum": "2027-01-23",
-   "uur": "16:30",
+   "uur": "17:00",
    "status": "gepland",
    "thuis": "Uilenspiegel U16 VHV Q (U16 M)",
    "uit": "Besox Izegem U16 VHV Q 2 (U16 M)",
@@ -2934,7 +2934,7 @@
   {
    "clubee_id": 3054987,
    "datum": "2027-02-20",
-   "uur": "16:30",
+   "uur": "15:30",
    "status": "gepland",
    "thuis": "Uilenspiegel U16 VHV Q (U16 M)",
    "uit": "P. Kortessem U16 VHV Q (U16 M)",
@@ -2958,7 +2958,7 @@
   {
    "clubee_id": 3054999,
    "datum": "2027-02-27",
-   "uur": "16:30",
+   "uur": "15:30",
    "status": "gepland",
    "thuis": "Uilenspiegel U16 VHV Q (U16 M)",
    "uit": "Hubo U16 VHV Q 1 (U16 M)",
@@ -3054,7 +3054,7 @@
   {
    "clubee_id": 3055006,
    "datum": "2027-05-09",
-   "uur": "16:30",
+   "uur": "18:00",
    "status": "gepland",
    "thuis": "Uilenspiegel U16 VHV Q (U16 M)",
    "uit": "Biobest Sasja U16 VHV Q (U16 M/F)",
@@ -3064,5 +3064,5 @@
    "competitie": "VHV"
   }
  ],
- "bijgewerkt": "2026-11-29T15:21:40.668Z"
+ "bijgewerkt": "2026-12-02T01:50:44.625Z"
 }
