@@ -1,5 +1,7 @@
 // Badges: berekend uit gegevens die al in de app staan (zonder DOM, testbaar).
-// data: { schoten, sessies, aanwezig, goals, zelf, rapporten } van één speler (al gefilterd op seizoen).
+// data: { schoten, sessies, aanwezig, goals, zelf, rapporten, tegen } van één speler (al gefilterd op seizoen).
+// Doelmannen krijgen eigen badges (uit de schoten op hen in de schiettraining) + de algemene van training en groei.
+import { berekenKeeperXP } from './xp.js';
 
 export const BADGES = [
   { id: 'eerste-schot', icoon: '🎯', naam: 'Eerste schot', uitleg: 'Je eerste schiettraining afgesloten', soort: 'Schiettraining' },
@@ -16,6 +18,21 @@ export const BADGES = [
   { id: 'groeier', icoon: '📈', naam: 'Groeier', uitleg: 'Een vaardigheid ging 2 punten omhoog tussen twee rapporten', soort: 'Groei' },
 ];
 
+// "telt": geldt ook als die veldspelersbadge, zodat doelmannen dezelfde avatar-spullen kunnen vrijspelen
+export const KEEPER_BADGES = [
+  { id: 'eerste-redding', icoon: '🧤', naam: 'Eerste redding', uitleg: 'Je eerste redding in de schiettraining', soort: 'Keepen' },
+  { id: 'topdag', icoon: '🔥', naam: 'Topdag', uitleg: 'Een training met minstens 10 schoten op doel en 50% gestopt', soort: 'Keepen', telt: 'scherpschutter' },
+  { id: 'spinnenweb', icoon: '🕸️', naam: 'Spinnenweb', uitleg: 'Een bal gestopt in alle 4 de hoeken', soort: 'Keepen' },
+  { id: 'midden-dicht', icoon: '🚪', naam: 'Midden op slot', uitleg: '5 trainingen alle ballen in het midden gestopt (min. 3)', soort: 'Keepen' },
+  { id: 'dertig', icoon: '🛡️', naam: '30%-club', uitleg: '5 trainingen minstens 30% gestopt (min. 10 op doel)', soort: 'Keepen', telt: 'hattrick' },
+  { id: 'zeven-stopper', icoon: '🥅', naam: '7m-stopper', uitleg: '3 strafworpen (7 m) gestopt', soort: 'Keepen' },
+  { id: 'muur', icoon: '🧱', naam: 'De muur', uitleg: '100 reddingen in de schiettraining', soort: 'Keepen', telt: 'honderd' },
+];
+const ALGEMEEN = ['paraat', 'volhouder', 'eerlijk', 'groeier'];
+
+export const isDoelman = speler => /doelman/i.test(speler?.positie || '');
+const HOEKEN = [1, 3, 7, 9];
+
 const VELD6 = ['LH', 'LO', 'MO', 'RO', 'RH', 'CIR'];
 
 // Langste reeks opeenvolgende maanden ("2026-09", "2026-10", …)
@@ -26,7 +43,7 @@ function langsteMaandReeks(maanden) {
   return best;
 }
 
-export function berekenBadges({ schoten = [], sessies = [], aanwezig = [], goals = [], zelf = [], rapporten = [] }) {
+export function berekenBadges({ schoten = [], sessies = [], aanwezig = [], goals = [], zelf = [], rapporten = [], tegen = [] } = {}, { doelman = false } = {}) {
   const v = (huidig, doel) => ({ behaald: huidig >= doel, voortgang: { huidig: Math.min(huidig, doel), doel } });
 
   // Schiettraining
@@ -76,5 +93,27 @@ export function berekenBadges({ schoten = [], sessies = [], aanwezig = [], goals
     eerlijk: v(maandReeks, 3),
     groeier: v(groei, 2),
   };
-  return BADGES.map(b => ({ ...b, ...stand[b.id] }));
+  if (!doelman) return BADGES.map(b => ({ ...b, ...stand[b.id] }));
+
+  // Doelman: uit de schoten op hem/haar
+  const k = berekenKeeperXP(tegen);
+  const gered = tegen.filter(s => s.resultaat === 'redding');
+  const perDag = new Map();
+  for (const s of tegen) { if (!perDag.has(s.datum)) perDag.set(s.datum, []); perDag.get(s.datum).push(s); }
+  const topdag = [...perDag.values()].some(dag => {
+    const g = dag.filter(s => s.resultaat === 'redding').length, opDoel = g + dag.filter(s => s.resultaat === 'goal').length;
+    return opDoel >= 10 && g / opDoel >= 0.5;
+  });
+  const hoeken = new Set(gered.map(s => s.doelzone).filter(z => HOEKEN.includes(z)));
+  const keeperStand = {
+    'eerste-redding': v(gered.length, 1),
+    topdag: v(topdag ? 1 : 0, 1),
+    spinnenweb: v(hoeken.size, 4),
+    'midden-dicht': v(k.middenDicht, 5),
+    dertig: v(k.dertigProcent, 5),
+    'zeven-stopper': v(gered.filter(s => s.positie === '7M').length, 3),
+    muur: v(gered.length, 100),
+  };
+  return [...KEEPER_BADGES.map(b => ({ ...b, ...keeperStand[b.id] })),
+    ...BADGES.filter(b => ALGEMEEN.includes(b.id)).map(b => ({ ...b, ...stand[b.id] }))];
 }

@@ -4,10 +4,14 @@ import { toon, esc, laden, melding } from '../ui.js';
 import { sessie } from '../app.js';
 import { ONDERDELEN, STANDAARD, normaliseerAvatar, isVrij, slotTekst, avatarSvg, volgendeOpLevel } from '../lib/avatar.js';
 import { levelVan } from '../lib/xp.js';
-import { BADGES } from '../lib/badges.js';
+import { BADGES, KEEPER_BADGES } from '../lib/badges.js';
 import { xpVanSpeler } from './xp.js';
 
-const BADGE_NAMEN = Object.fromEntries(BADGES.map(b => [b.id, b.naam]));
+// Naam van de badge die iets vrijspeelt, met de keeper-badge die ook telt (bv. "Honderd / De muur")
+const BADGE_NAMEN = Object.fromEntries(BADGES.map(b => {
+  const k = KEEPER_BADGES.find(x => x.telt === b.id);
+  return [b.id, k ? `${b.naam} / ${k.naam}` : b.naam];
+}));
 
 export async function avatarView() {
   laden();
@@ -19,7 +23,8 @@ export async function avatarView() {
   // Avatar-spullen tellen op je XP van alle seizoenen samen, zodat je ze niet elk seizoen opnieuw moet vrijspelen
   const xp = voorbeeld ? { totaal: 0, badges: [] } : await xpVanSpeler(speler.id, { alleSeizoenen: true });
   const level = levelVan(xp.totaal).level;
-  const badges = xp.badges.filter(b => b.behaald).map(b => b.id);
+  // Keeper-badges tellen ook als de veldspelersbadge waar ze tegenover staan ("telt")
+  const badges = xp.badges.filter(b => b.behaald).flatMap(b => [b.id, b.telt].filter(Boolean));
   const bewaard = speler.avatar ? normaliseerAvatar(speler.avatar) : null;
   let cfg = bewaard ? { ...bewaard } : { ...STANDAARD };
   // Wat al bewaard is, blijft bruikbaar
