@@ -702,3 +702,5 @@ label.vinkje input { width: auto; margin: 0; flex: none; }
 .klassementen { display: grid; gap: 1.2rem; }
 .met-klassement > .kaart, .klassementen > .kaart { margin: 0; }
 @media (min-width: 1000px) { .met-klassement { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
+/* Simpele live-versie: Mis als grote knop, anders gekleurd dan "Goal tegenstander" */
+.live-knoppen .live-knop.mis { font-size: 1.5rem; background: #6b7280; }

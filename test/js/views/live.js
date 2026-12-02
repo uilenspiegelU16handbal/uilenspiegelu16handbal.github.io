@@ -62,12 +62,13 @@ export async function liveView(matchId) {
       <button data-modus="simpel" class="${simpel ? 'actief' : ''}">Simpel</button>
       <button data-modus="uitgebreid" class="${simpel ? '' : 'actief'}">Uitgebreid</button></div></div>` : ''}
     <div class="live-knoppen">
-      <button class="live-knop schot" id="kSchot">Goal / mis</button>
+      ${simpel ? `<button class="live-knop schot" id="kGoal">Goal</button>
+      <button class="live-knop mis" id="kMis">Mis</button>` : '<button class="live-knop schot" id="kSchot">Goal / mis</button>'}
       ${metKeeper ? '<button class="live-knop keeper" id="kKeeper">🧤 Keeper pakt</button>' : ''}
       <button class="live-knop tegen" id="kTegen">${metKeeper ? 'Goal tegenstander' : 'Tegengoal'}</button>
       <button class="live-knop straf" id="kStraf">2 min</button>
       <button class="live-knop verlies" id="kVerlies">Balverlies</button>
-      <button class="live-knop terugdraai${metKeeper ? '' : ' breed'}" id="kOngedaan">↶ Ongedaan</button>
+      <button class="live-knop terugdraai${metKeeper && !simpel ? '' : ' breed'}" id="kOngedaan">↶ Ongedaan</button>
     </div>
     <p class="sync zacht" id="sync"></p>
     <section class="kaart"><h3>Verloop</h3><div id="log"></div></section>
@@ -194,7 +195,16 @@ export async function liveView(matchId) {
   }
 
   // ---------- Knoppen ----------
-  document.getElementById('kSchot').onclick = schotFlow;
+  // Simpele versie: aparte knoppen Goal en Mis, daarna enkel kiezen wie
+  const snelSchot = resultaat => {
+    const m = nuKlok();
+    kiesSpeler(resultaat === 'goal' ? 'Wie scoorde?' : 'Wie miste?', '', id => {
+      bewaar({ soort: 'schot', resultaat, player_id: id, helft: m.helft, seconde: m.seconde }); sluit();
+    });
+  };
+  document.getElementById('kSchot')?.addEventListener('click', schotFlow);
+  document.getElementById('kGoal')?.addEventListener('click', () => snelSchot('goal'));
+  document.getElementById('kMis')?.addEventListener('click', () => snelSchot('mis'));
   // Keeper kiezen: keepers (positie Doelman) eerst
   function kiesKeeper(daarna) {
     if (!doelmannen.length) {
