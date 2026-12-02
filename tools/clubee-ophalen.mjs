@@ -3,7 +3,7 @@
 // of lokaal met:  node tools/clubee-ophalen.mjs          (U16 -> data/clubee.json)
 //                  node tools/clubee-ophalen.mjs heren1   (Heren 1 -> data/clubee-heren1.json)
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { parseCompetitie, parseLineup, parseKalender } from '../js/lib/clubee.js';
+import { parseCompetitie, parseLineup, parseKalender, parseKlassement, standingsLink } from '../js/lib/clubee.js';
 
 const root = new URL('../', import.meta.url);
 const alles = JSON.parse(await readFile(new URL('clubee.config.json', root), 'utf8'));
@@ -28,12 +28,22 @@ const competities = config.competities.map(c => (typeof c === 'string' ? { url: 
 const basis = new URL(competities[0].url).origin + '/' + new URL(competities[0].url).pathname.split('/')[1];
 const wedstrijden = new Map();
 const kalender = new Map();
+const klassementen = [];
 for (const c of competities) {
   const html = await haal(c.url);
   const extra = { ploeg: c.ploeg, ...(c.label ? { competitie: c.label } : {}) };
   for (const w of parseCompetitie(html, c.ploeg)) wedstrijden.set(w.clubee_id, { ...w, ...extra });
   for (const k of parseKalender(html, c.ploeg)) kalender.set(k.clubee_id, { ...k, ...extra });
   await pauze(1000);
+  // Klassement: de reeks waarin onze ploeg speelt (link staat op de competitiepagina)
+  const link = standingsLink(html, c.url);
+  if (link) {
+    try {
+      const k = parseKlassement(await haal(link), c.ploeg);
+      if (k) klassementen.push({ ...(c.label ? { competitie: c.label } : {}), ...k, url: link });
+    } catch (err) { console.log(`Klassement niet gelukt (${c.label || c.url}): ${err.message}`); }
+    await pauze(1000);
+  }
 }
 
 // Bestaande data hergebruiken: line-ups van oude wedstrijden niet opnieuw ophalen
@@ -54,8 +64,10 @@ for (const w of [...wedstrijden.values()].sort((a, b) => a.datum.localeCompare(b
 }
 
 const nieuw = { ploeg: config.ploeg, wedstrijden: resultaat,
-  kalender: [...kalender.values()].sort((a, b) => a.datum.localeCompare(b.datum)) };
-if (JSON.stringify([nieuw.wedstrijden, nieuw.kalender]) === JSON.stringify([vorige.wedstrijden, vorige.kalender])) {
+  kalender: [...kalender.values()].sort((a, b) => a.datum.localeCompare(b.datum)),
+  // Lukte het klassement niet, dan het vorige houden
+  klassementen: klassementen.length ? klassementen : (vorige.klassementen || []) };
+if (JSON.stringify([nieuw.wedstrijden, nieuw.kalender, nieuw.klassementen]) === JSON.stringify([vorige.wedstrijden, vorige.kalender, vorige.klassementen || []])) {
   console.log('Geen nieuwe wedstrijden.');
 } else {
   await mkdir(new URL('data/', root), { recursive: true });

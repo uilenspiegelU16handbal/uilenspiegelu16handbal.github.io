@@ -3064,5 +3064,177 @@
    "competitie": "VHV"
   }
  ],
- "bijgewerkt": "2026-12-02T01:50:44.625Z"
+ "klassementen": [
+  {
+   "competitie": "Regionaal",
+   "reeks": "Zone 1, JM16 D",
+   "rijen": [
+    {
+     "plaats": 1,
+     "ploeg": "Biobest Sasja U16 VHV R (U16 M/F)",
+     "gespeeld": 10,
+     "gewonnen": 10,
+     "gelijk": 0,
+     "verloren": 0,
+     "voor": 371,
+     "tegen": 141,
+     "saldo": 230,
+     "punten": 20,
+     "eigen": false
+    },
+    {
+     "plaats": 2,
+     "ploeg": "Olse Merksem U16 VHV R (U16 M)",
+     "gespeeld": 10,
+     "gewonnen": 6,
+     "gelijk": 0,
+     "verloren": 4,
+     "voor": 289,
+     "tegen": 232,
+     "saldo": 57,
+     "punten": 12,
+     "eigen": false
+    },
+    {
+     "plaats": 3,
+     "ploeg": "Uilenspiegel U16 VHV R (U16 M)",
+     "gespeeld": 9,
+     "gewonnen": 4,
+     "gelijk": 1,
+     "verloren": 4,
+     "voor": 277,
+     "tegen": 251,
+     "saldo": 26,
+     "punten": 9,
+     "eigen": true
+    },
+    {
+     "plaats": 4,
+     "ploeg": "Merksplas U16 VHV R (U16 M)",
+     "gespeeld": 8,
+     "gewonnen": 4,
+     "gelijk": 0,
+     "verloren": 4,
+     "voor": 203,
+     "tegen": 269,
+     "saldo": -66,
+     "punten": 8,
+     "eigen": false
+    },
+    {
+     "plaats": 5,
+     "ploeg": "Schoten U16 VHV R (U16 M)",
+     "gespeeld": 8,
+     "gewonnen": 1,
+     "gelijk": 1,
+     "verloren": 6,
+     "voor": 210,
+     "tegen": 316,
+     "saldo": -106,
+     "punten": 3,
+     "eigen": false
+    },
+    {
+     "plaats": 6,
+     "ploeg": "Welta U16 VHV-B R (U16 M)",
+     "gespeeld": 7,
+     "gewonnen": 0,
+     "gelijk": 0,
+     "verloren": 7,
+     "voor": 142,
+     "tegen": 283,
+     "saldo": -141,
+     "punten": 0,
+     "eigen": false
+    }
+   ],
+   "url": "https://www.clubee.com/handballbelgium/standings-371073v4/leagues/18720/seasons/220"
+  },
+  {
+   "competitie": "VHV",
+   "reeks": "QJM16C",
+   "rijen": [
+    {
+     "plaats": 1,
+     "ploeg": "Sezoens Achilles Bocholt U16 VHV Q (U16 M)",
+     "gespeeld": 5,
+     "gewonnen": 5,
+     "gelijk": 0,
+     "verloren": 0,
+     "voor": 83,
+     "tegen": 21,
+     "saldo": 62,
+     "punten": 10,
+     "eigen": false
+    },
+    {
+     "plaats": 2,
+     "ploeg": "HBC Apolloon Spurs U16 VHV Q (U16 M)",
+     "gespeeld": 5,
+     "gewonnen": 3,
+     "gelijk": 1,
+     "verloren": 1,
+     "voor": 61,
+     "tegen": 44,
+     "saldo": 17,
+     "punten": 7,
+     "eigen": false
+    },
+    {
+     "plaats": 3,
+     "ploeg": "Uilenspiegel U16 VHV Q (U16 M)",
+     "gespeeld": 5,
+     "gewonnen": 2,
+     "gelijk": 2,
+     "verloren": 1,
+     "voor": 63,
+     "tegen": 60,
+     "saldo": 3,
+     "punten": 6,
+     "eigen": true
+    },
+    {
+     "plaats": 4,
+     "ploeg": "Kreasa Houthalen U16 VHV Q (U16 M)",
+     "gespeeld": 5,
+     "gewonnen": 2,
+     "gelijk": 0,
+     "verloren": 3,
+     "voor": 43,
+     "tegen": 67,
+     "saldo": -24,
+     "punten": 4,
+     "eigen": false
+    },
+    {
+     "plaats": 5,
+     "ploeg": "Evergem U16 VHV Q (U16 M)",
+     "gespeeld": 5,
+     "gewonnen": 1,
+     "gelijk": 1,
+     "verloren": 3,
+     "voor": 47,
+     "tegen": 69,
+     "saldo": -22,
+     "punten": 3,
+     "eigen": false
+    },
+    {
+     "plaats": 6,
+     "ploeg": "Besox Izegem U16 VHV Q 1 (U16 M)",
+     "gespeeld": 5,
+     "gewonnen": 0,
+     "gelijk": 0,
+     "verloren": 5,
+     "voor": 35,
+     "tegen": 71,
+     "saldo": -36,
+     "punten": 0,
+     "eigen": false
+    }
+   ],
+   "url": "https://www.clubee.com/handballbelgium/standings-371073v4/leagues/18719/seasons/220"
+  }
+ ],
+ "bijgewerkt": "2026-12-02T09:50:56.991Z"
 }
