@@ -723,3 +723,9 @@ label.vinkje input { width: auto; margin: 0; flex: none; }
 .to-teller { font: 800 6rem/1 var(--display); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
 .to-scherm.klaar .to-teller { color: var(--goed); font-size: 3.5rem; }
 .to-hervat { width: 100%; padding: 1.6rem .5rem; font-size: 1.8rem; }
+
+/* Heren 1 live: selectie en keeper naast elkaar */
+.keeper-balk { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.keeper-balk .keeper-keuze { margin-top: .6rem; }
+.speler-tegel.gekozen { background: var(--accent); border-color: var(--accent); color: #fff; }
+.speler-tegel.gekozen b { color: #fff; }

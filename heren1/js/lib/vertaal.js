@@ -68,12 +68,12 @@ const WOORDEN = {
   '🧤 Keeper pakt': '🧤 Arrêt gardien', 'Goal tegenstander': 'But adversaire', 'Welke keeper staat in doel?': 'Quel gardien est dans le but ?', 'Er is nog geen speler met de positie': "Il n'y a encore aucun joueur avec la position", 'Doelman': 'Gardien', 'Vraag de trainer om de keeper(s) de positie Doelman te geven.': "Demande à l'entraîneur de donner la position Gardien au(x) gardien(s).",
   '🧤 Kies de keeper in doel': '🧤 Choisis le gardien dans le but', '🧤 In doel:': '🧤 Dans le but :', 'wissel': 'changer', 'Simpel': 'Simple', 'Uitgebreid': 'Détaillé', 'Goal / mis': 'But / raté', 'Gemist': 'Raté', 'Goal': 'But', 'Mis': 'Raté', 'Wie scoorde?': 'Qui a marqué ?', 'Wie miste?': 'Qui a raté ?',
   // matchstats
-  '← Ploegstats': '← Stats équipe', 'Hele match': 'Match entier', '1e helft': '1re mi-temps', 'Schoten': 'Tirs', 'Gestopt door keeper': 'Arrêtés par le gardien',
+  '← Ploegstats': '← Stats équipe', 'Hele match': 'Match entier', '1e helft': '1re mi-temps', 'Schoten': 'Tirs', 'Gestopt door keeper': 'Arrêtés par le gardien', 'Gestopt door hun keeper': 'Arrêtés par leur gardien', 'Gestopt door onze keeper': 'Arrêtés par notre gardien',
   'Tegengoals': 'Buts encaissés', 'Reddingen keeper': 'Arrêts du gardien', '2 minuten': '2 minutes', 'Time-outs': 'Temps morts',
   '🧤 Keepers': '🧤 Gardiens', 'Keeper': 'Gardien', 'Reddingen': 'Arrêts', 'Op doel': 'Cadrés', '% gestopt': '% arrêtés',
   'Van waar wordt geschoten?': "D'où tire-t-on ?", 'Waar in het doel?': 'Où dans le but ?', 'Per speler': 'Par joueur',
   'Gestopt': 'Arrêtés', 'live': 'live', 'klok niet gestart': 'chrono pas démarré', 'Oranje = goal, grijs = gestopt of mis.': 'Orange = but, gris = arrêté ou raté.',
-  'Gescoord / op doel (goal + redding), gezien vanuit de schutter.': 'Marqués / cadrés (but + arrêt), vu du tireur.', '⏱ Time-out': '⏱ Temps mort', 'Time-out': 'Temps mort', '▶ Hervat match': '▶ Reprendre le match', 'Nu al hervatten': 'Reprendre maintenant', 'Klaar!': 'Terminé !', 'Time-out (wij)': 'Temps mort (nous)', 'Time-out tegenstander': 'Temps mort adversaire',
+  'Gescoord / op doel (goal + redding), gezien vanuit de schutter.': 'Marqués / cadrés (but + arrêt), vu du tireur.', '⏱ Time-out': '⏱ Temps mort', 'Time-out': 'Temps mort', '👥 Kies de selectie': '👥 Choisis la sélection', '👥 Selectie:': '👥 Sélection :', 'wijzig': 'modifier', 'Selectie opslaan': 'Enregistrer la sélection', 'Kies eerst de selectie, daarna start de match.': "Choisis d'abord la sélection, ensuite le match commence.", 'Alles uit': 'Tout retirer', 'Selectie opgeslagen': 'Sélection enregistrée', 'Selectie': 'Sélection', '👥 Selectie': '👥 Sélection', 'Maximum 16 spelers in de selectie.': 'Maximum 16 joueurs dans la sélection.', 'Tik de spelers aan die op het wedstrijdblad staan (spelers + bank, maximum 16).': 'Touche les joueurs inscrits sur la feuille de match (joueurs + banc, maximum 16).', '▶ Hervat match': '▶ Reprendre le match', 'Nu al hervatten': 'Reprendre maintenant', 'Klaar!': 'Terminé !', 'Time-out (wij)': 'Temps mort (nous)', 'Time-out tegenstander': 'Temps mort adversaire',
   'Redding keeper genoteerd': 'Arrêt du gardien noté', 'Balverlies genoteerd': 'Perte de balle notée', 'Goal tegenstander genoteerd': 'But adverse noté', '· keeper': '· gardien', 'Laatste actie ongedaan gemaakt': 'Dernière action annulée',
 };
 
@@ -92,6 +92,7 @@ const REGELS = [
   [/^⏱ Time-out (.+)$/, (_, w) => `⏱ Temps mort ${w}`],
   [/^Time-out (.+) · klok gepauzeerd$/, (_, w) => `Temps mort ${w} · chrono en pause`],
   [/^tegenstander (\d+)$/, (_, n) => `adversaire ${n}`],
+  [/^(\d+) reddingen op (\d+) schoten op doel$/, (_, r, n) => `${r} arrêts sur ${n} tirs cadrés`],
   [/^op (\d+) schoten op doel$/, (_, n) => `sur ${n} tirs cadrés`],
   [/^(\d+) (goals|reddingen|missers)$/, (_, n, w) => `${n} ${{ goals: 'buts', reddingen: 'arrêts', missers: 'ratés' }[w]}`],
   [/^● live · bijgewerkt (.+)$/, (_, w) => `● live · mis à jour ${w === 'zonet' ? "à l'instant" : w.replace('geleden', '').trim() + ' plus tôt'}`],
