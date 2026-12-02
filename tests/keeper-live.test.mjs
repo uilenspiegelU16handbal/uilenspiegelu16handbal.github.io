@@ -1,0 +1,30 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { keeperStats, huidigeKeeper, scoreUitEvents } from '../js/lib/live.js';
+
+const ev = [
+  { soort: 'redding_keeper', player_id: 'cas', helft: 1, seconde: 10 },
+  { soort: 'redding_keeper', player_id: 'cas', helft: 1, seconde: 50 },
+  { soort: 'tegengoal', player_id: 'cas', helft: 1, seconde: 90 },
+  { soort: 'tegengoal', player_id: 'seppe', helft: 2, seconde: 5 },
+  { soort: 'tegengoal', helft: 2, seconde: 9 },
+  { soort: 'schot', player_id: 'nils', resultaat: 'goal', helft: 1, seconde: 20 },
+];
+
+test('keeperStats: reddingen, tegengoals en % per keeper', () => {
+  const s = keeperStats(ev);
+  assert.deepEqual(s.find(r => r.player_id === 'cas'), { player_id: 'cas', reddingen: 2, tegen: 1, schoten: 3, pct: 67 });
+  assert.deepEqual(s.find(r => r.player_id === 'seppe'), { player_id: 'seppe', reddingen: 0, tegen: 1, schoten: 1, pct: 0 });
+  assert.equal(s.find(r => r.player_id === null).tegen, 1);
+  assert.equal(s[0].player_id, 'cas');
+});
+
+test('keeper-reddingen tellen niet mee in de score', () => {
+  assert.deepEqual(scoreUitEvents(ev), { voor: 1, tegen: 3 });
+});
+
+test('huidigeKeeper: bewaarde keuze, anders laatste keeper-actie', () => {
+  assert.equal(huidigeKeeper(ev, 'x'), 'x');
+  assert.equal(huidigeKeeper(ev, null), 'seppe');
+  assert.equal(huidigeKeeper([], null), null);
+});

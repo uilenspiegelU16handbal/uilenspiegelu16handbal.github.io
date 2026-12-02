@@ -59,12 +59,15 @@ const WOORDEN = {
   'Wedstrijd staat er niet bij?': "Le match n'est pas dans la liste ?", 'Datum': 'Date', 'Tegenstander': 'Adversaire', 'Thuis/uit': 'Domicile/extérieur',
   'Thuis': 'Domicile', 'Uit': 'Extérieur', 'Aanmaken en starten': 'Créer et démarrer', 'Bv. Merksplas': 'Ex. Merksplas',
   'Die wedstrijd bestaat al: kies ze in de lijst.': 'Ce match existe déjà : choisis-le dans la liste.',
-  '▶ Start': '▶ Démarrer', '2e helft': '2e mi-temps', 'Schot': 'Tir', 'Tegengoal': 'But encaissé', 'Balverlies': 'Perte de balle',
+  '▶ Start': '▶ Démarrer', '2e helft': '2e mi-temps', 'Schot': 'Tir', 'GOAL': 'BUT', 'Tegengoal': 'But encaissé', 'Balverlies': 'Perte de balle',
   '↶ Ongedaan': '↶ Annuler', 'Verloop': 'Déroulement', 'Nog niets ingegeven. Start de klok en tik op een knop.': 'Rien encore. Démarre le chrono et appuie sur un bouton.',
   'Redding': 'Arrêt', 'Mis (naast/over/paal)': 'Raté (à côté/au-dessus/poteau)', '(gezien vanuit de schutter)': '(vu du tireur)',
   'Deze wedstrijd bestaat niet (meer).': "Ce match n'existe pas (plus).", 'Wedstrijd': 'Match', 'Deze actie verwijderen?': 'Supprimer cette action ?',
   'Wie schoot?': 'Qui a tiré ?', 'Tegengoal genoteerd': 'But encaissé noté', 'Wie verloor de bal?': 'Qui a perdu le ballon ?',
-  'Niets om ongedaan te maken.': 'Rien à annuler.', 'Laatste actie ongedaan gemaakt': 'Dernière action annulée',
+  'Niets om ongedaan te maken.': 'Rien à annuler.',
+  '🧤 Keeper pakt': '🧤 Arrêt gardien', 'Goal tegenstander': 'But adversaire', 'Welke keeper staat in doel?': 'Quel gardien est dans le but ?',
+  '🧤 Kies de keeper in doel': '🧤 Choisis le gardien dans le but', '🧤 In doel:': '🧤 Dans le but :', 'wissel': 'changer', 'Simpel': 'Simple', 'Uitgebreid': 'Détaillé', 'Goal / mis': 'But / raté', 'Gemist': 'Raté',
+  'Redding keeper genoteerd': 'Arrêt du gardien noté', 'Goal tegenstander genoteerd': 'But adverse noté', '· keeper': '· gardien', 'Laatste actie ongedaan gemaakt': 'Dernière action annulée',
 };
 
 const MAANDEN = { januari: 'janvier', februari: 'février', maart: 'mars', april: 'avril', mei: 'mai', juni: 'juin', juli: 'juillet',
@@ -132,6 +135,12 @@ function vertaalBoom(knoop) {
 
 export function startVertaling() {
   document.documentElement.lang = 'fr';
+  // De browser (bv. Google Translate) mag er niet nog eens overheen vertalen: die maakt van "Cas" "Case"
+  document.documentElement.setAttribute('translate', 'no');
+  document.documentElement.classList.add('notranslate');
+  const meta = document.createElement('meta');
+  meta.name = 'google'; meta.content = 'notranslate';
+  document.head.appendChild(meta);
   vertaalBoom(document.body);
   new MutationObserver(lijst => {
     for (const m of lijst) {

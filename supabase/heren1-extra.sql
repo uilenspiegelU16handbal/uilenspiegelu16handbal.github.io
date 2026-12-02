@@ -11,6 +11,12 @@ grant select, insert, update, delete on all tables in schema public to authentic
 grant usage, select on all sequences in schema public to authenticated;
 alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
 alter default privileges in schema public grant usage, select on sequences to authenticated;
+-- De automatische Clubee-import (GitHub, geheime sleutel = rol service_role) heeft ook toegang nodig
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;
 
 -- Goals en live-acties van de hele ploeg: leesbaar voor elke ingelogde gebruiker
   drop policy if exists goals_ploeg on public.goals;
