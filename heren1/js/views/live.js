@@ -83,7 +83,13 @@ export async function liveView(matchId) {
     <p class="sync zacht" id="sync"></p>
     <section class="kaart"><h3>Verloop</h3><div id="log"></div></section>
   </div>
-  <div class="paneel" id="paneel" hidden></div>`);
+  <div class="paneel" id="paneel" hidden></div>
+  <div class="to-scherm" id="toScherm" hidden><div class="to-binnen">
+    <p class="to-wie" id="toWie"></p>
+    <b class="to-teller" id="toTeller">1:00</b>
+    <button class="live-knop schot to-hervat" id="toHervat">▶ Hervat match</button>
+    <button class="knop-link zacht" id="toSluit">Nu al hervatten</button>
+  </div></div>`);
 
   // ---------- Tekenen ----------
   const nuKlok = () => ({ helft: klok.helft, seconde: klokSeconden(klok, Date.now()) });
@@ -230,11 +236,35 @@ export async function liveView(matchId) {
   document.getElementById('kGoal')?.addEventListener('click', () => (simpel ? snelSchot('goal') : schotFlow('goal')));
   document.getElementById('kMis')?.addEventListener('click', () => (simpel ? snelSchot('mis') : schotFlow('mis')));
   // Time-out: noteren en de klok stilzetten
+  // Time-out: 1 minuut aftellen, daarna een grote knop om de klok te hervatten.
+  // Het begin wordt bewaard, zodat het aftellen doorloopt als de pagina herladen wordt.
+  const TO_SLEUTEL = `timeout-${matchId}`, TO_DUUR = 60;
+  function tekenTimeOut() {
+    const scherm = document.getElementById('toScherm');
+    const bewaard = JSON.parse(localStorage.getItem(TO_SLEUTEL) || 'null');
+    if (!scherm || !bewaard) { if (scherm) scherm.hidden = true; return; }
+    const rest = Math.max(0, TO_DUUR - Math.floor((Date.now() - bewaard.sinds) / 1000));
+    scherm.hidden = false;
+    document.getElementById('toWie').textContent = `⏱ Time-out ${bewaard.wie}`;
+    document.getElementById('toTeller').textContent = rest ? formatKlok(rest) : 'Klaar!';
+    document.getElementById('toHervat').hidden = rest > 0;
+    document.getElementById('toSluit').hidden = rest === 0;
+    scherm.classList.toggle('klaar', rest === 0);
+  }
+  function hervat() {
+    localStorage.removeItem(TO_SLEUTEL);
+    if (klok.sinds == null) { klok = startKlok(klok, Date.now()); deelKlok(); }
+    tekenKlok(); tekenTimeOut();
+  }
+  document.getElementById('toHervat').onclick = hervat;
+  document.getElementById('toSluit').onclick = hervat;
+
   const timeOut = (soort, wie) => {
     const m = nuKlok();
     bewaar({ soort, helft: m.helft, seconde: m.seconde });
     if (klok.sinds != null) { klok = pauzeerKlok(klok, Date.now()); deelKlok(); tekenKlok(); }
-    melding(`Time-out ${wie} · klok gepauzeerd`);
+    localStorage.setItem(TO_SLEUTEL, JSON.stringify({ sinds: Date.now(), wie }));
+    tekenTimeOut();
   };
   document.getElementById('toWij')?.addEventListener('click', () => timeOut('time_out', PLOEGNAAM));
   document.getElementById('toZij')?.addEventListener('click', () => timeOut('time_out_tegen', match.tegenstander));
@@ -305,7 +335,8 @@ export async function liveView(matchId) {
   };
 
   // ---------- Timers, verbinding en scherm wakker houden ----------
-  const tik = setInterval(tekenKlok, 1000);
+  const tik = setInterval(() => { tekenKlok(); tekenTimeOut(); }, 1000);
+  tekenTimeOut();
   const herhaal = setInterval(stuur, 15000);
   window.addEventListener('online', stuur);
   let wakker = null;
