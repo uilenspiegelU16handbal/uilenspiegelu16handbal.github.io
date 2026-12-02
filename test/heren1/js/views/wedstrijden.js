@@ -5,14 +5,20 @@ import { schotStats, scoreUitEvents, keeperStats, verschilMetClubee, formatKlok 
 import { compTag } from '../comp-tag.js';
 import { PLOEG } from '../config.js';
 import { heeftFunctie } from '../lib/ploeg.js';
+import { klassementHtml } from './klassement.js';
 import { opSeizoen, gekozenSeizoen } from '../seizoen-keuze.js';
 
 export async function wedstrijdenView() {
   laden();
-  const matches = opSeizoen(await q(sb.from('matches').select('*, goals(aantal)').order('datum', { ascending: false })), m => m.datum);
+  const [alleMatches, klassement] = await Promise.all([
+    q(sb.from('matches').select('*, goals(aantal)').order('datum', { ascending: false })),
+    klassementHtml(),
+  ]);
+  const matches = opSeizoen(alleMatches, m => m.datum);
   toon(`
     <div class="paginakop"><div><h1>Wedstrijden</h1><p class="zacht">Vul per wedstrijd de goals van elke speler in.</p></div>
       <a class="knop tweede" href="#/import">Goals importeren</a></div>
+    ${klassement}
     <section class="kaart">
       <h2>Nieuwe wedstrijd</h2>
       <form id="nieuwForm" class="formulier">

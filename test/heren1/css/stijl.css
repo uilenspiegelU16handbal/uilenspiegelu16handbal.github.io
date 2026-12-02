@@ -693,3 +693,7 @@ label.vinkje input { width: auto; margin: 0; flex: none; }
   border: 1px dashed var(--lijn); border-radius: 12px; padding: .55rem .8rem; cursor: pointer; text-align: center; }
 .keeper-keuze:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .live-modus { display: flex; justify-content: center; margin: .2rem 0 .8rem; }
+
+/* Klassement (U16) */
+.klassement-tabel th, .klassement-tabel td { padding-left: .35rem; padding-right: .35rem; white-space: nowrap; }
+.klassement-tabel td:nth-child(2) { white-space: normal; }

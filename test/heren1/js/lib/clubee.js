@@ -207,3 +207,38 @@ export function planAutoImport(data, spelers, matches) {
     .flatMap(w => (w.spelers || []).filter(s => !auto[`${s.nr}|${s.initialen}`]).map(s => ({ clubee_id: w.clubee_id, nr: s.nr, initialen: s.initialen })));
   return { nieuw, koppel, goals: r.goals.filter(g => ids.has(g.clubee_id)), overgeslagen };
 }
+
+// ---------- Klassement (Clubee-pagina "Standings") ----------
+// Link naar de klassementpagina, zoals die op de competitiepagina staat
+export function standingsLink(html, paginaUrl) {
+  const m = /href="(\/[^"]*\/standings-[^"]*)"/.exec(html);
+  return m ? new URL(m[1], paginaUrl).href : null;
+}
+
+// Per reeks: kop "# Club MP W D L GS GA GD Pts", dan rijen "1. | ploeg | 9 getallen".
+// Geeft enkel de reeks waarin onze ploeg speelt terug, of null.
+const KOP = ['#', 'Club', 'MP', 'W', 'D', 'L', 'GS', 'GA', 'GD', 'Pts'];
+export function parseKlassement(html, ploegFilter) {
+  const t = naarCellen(html).split('|').map(x => x.trim()).filter(Boolean);
+  const filter = ploegFilter.toLowerCase();
+  const reeksen = [];
+  for (let i = 1; i < t.length; i++) {
+    if (!KOP.every((k, j) => t[i + j] === k)) continue;
+    const reeks = { reeks: t[i - 1], rijen: [] };
+    i += KOP.length;
+    while (i < t.length && !(t[i] === '#' && t[i + 1] === 'Club')) {
+      const plaats = /^(\d+)\.$/.exec(t[i]);
+      const getallen = t.slice(i + 2, i + 10).map(Number);
+      if (plaats && getallen.length === 8 && getallen.every(Number.isFinite)) {
+        const [gespeeld, gewonnen, gelijk, verloren, voor, tegen, saldo, punten] = getallen;
+        const ploeg = t[i + 1];
+        reeks.rijen.push({ plaats: Number(plaats[1]), ploeg, gespeeld, gewonnen, gelijk, verloren, voor, tegen, saldo, punten,
+          eigen: ploeg.toLowerCase().includes(filter) });
+        i += 10;
+      } else i++;
+    }
+    i -= 1;
+    reeksen.push(reeks);
+  }
+  return reeksen.find(r => r.rijen.some(x => x.eigen)) ?? null;
+}
