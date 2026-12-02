@@ -52,12 +52,9 @@ export async function liveView(matchId) {
   toon(`<div class="live">
     <a class="terug" href="${sessie.rol !== 'trainer' ? '#/watcher' : `#/wedstrijd/${match.id}`}">← ${sessie.rol !== 'trainer' ? 'Wedstrijden' : 'Wedstrijd'}</a>
     <section class="scorebord">
-      ${metKeeper ? (() => {
-        // Heren 1: thuisploeg links, uitploeg rechts, elk met een time-outknop
-        const wij = `<div class="ploeg-kant"><span>${esc(PLOEGNAAM)}</span><button class="knop tweede klein to-knop" id="toWij">⏱ Time-out <small id="toWijN"></small></button></div>`;
-        const zij = `<div class="ploeg-kant"><span>${esc(match.tegenstander)}</span><button class="knop tweede klein to-knop" id="toZij">⏱ Time-out <small id="toZijN"></small></button></div>`;
-        return `<div class="ploegen">${thuisLinks ? wij : zij}<b id="score">0 – 0</b>${thuisLinks ? zij : wij}</div>`;
-      })() : `<div class="ploegen"><span>${esc(PLOEGNAAM)}</span><b id="score">0 – 0</b><span>${esc(match.tegenstander)}</span></div>`}
+      ${thuisLinks
+        ? `<div class="ploegen"><span>${esc(PLOEGNAAM)}</span><b id="score">0 – 0</b><span>${esc(match.tegenstander)}</span></div>`
+        : `<div class="ploegen"><span>${esc(match.tegenstander)}</span><b id="score">0 – 0</b><span>${esc(PLOEGNAAM)}</span></div>`}
       <div class="klokrij">
         <span id="helft"></span><b id="klok">0:00</b>
         <button class="knop klein" id="klokKnop">▶ Start</button>
@@ -72,8 +69,13 @@ export async function liveView(matchId) {
     <div class="live-knoppen">
       ${metKeeper ? `<button class="live-knop schot" id="kGoal">Goal</button>
       <button class="live-knop mis" id="kMis">Mis</button>` : '<button class="live-knop schot" id="kSchot">Goal / mis</button>'}
-      ${metKeeper ? '<button class="live-knop keeper" id="kKeeper">🧤 Keeper pakt</button>' : ''}
-      <button class="live-knop tegen" id="kTegen">${metKeeper ? 'Goal tegenstander' : 'Tegengoal'}</button>
+      ${metKeeper ? (() => {
+        const to = (id, naam) => `<button class="live-knop to-knop" id="${id}">⏱<b>Time-out</b><small>${esc(naam)}</small><small id="${id}N"></small></button>`;
+        const wij = to('toWij', PLOEG.kort), zij = to('toZij', match.tegenstander);
+        return `<div class="keeper-rij">${thuisLinks ? wij : zij}
+          <button class="live-knop keeper" id="kKeeper">🧤 Keeper pakt</button>
+          <button class="live-knop tegen" id="kTegen">Goal tegenstander</button>${thuisLinks ? zij : wij}</div>`;
+      })() : '<button class="live-knop tegen" id="kTegen">Tegengoal</button>'}
       <button class="live-knop straf" id="kStraf">2 min</button>
       <button class="live-knop verlies" id="kVerlies">Balverlies</button>
       <button class="live-knop terugdraai breed" id="kOngedaan">↶ Ongedaan</button>

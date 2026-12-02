@@ -66,7 +66,7 @@ const WOORDEN = {
   'Wie schoot?': 'Qui a tiré ?', 'Tegengoal genoteerd': 'But encaissé noté', 'Wie verloor de bal?': 'Qui a perdu le ballon ?',
   'Niets om ongedaan te maken.': 'Rien à annuler.',
   '🧤 Keeper pakt': '🧤 Arrêt gardien', 'Goal tegenstander': 'But adversaire', 'Welke keeper staat in doel?': 'Quel gardien est dans le but ?', 'Er is nog geen speler met de positie': "Il n'y a encore aucun joueur avec la position", 'Doelman': 'Gardien', 'Vraag de trainer om de keeper(s) de positie Doelman te geven.': "Demande à l'entraîneur de donner la position Gardien au(x) gardien(s).",
-  '🧤 Kies de keeper in doel': '🧤 Choisis le gardien dans le but', '🧤 In doel:': '🧤 Dans le but :', 'wissel': 'changer', 'Simpel': 'Simple', 'Uitgebreid': 'Détaillé', 'Goal / mis': 'But / raté', 'Gemist': 'Raté', 'Goal': 'But', 'Mis': 'Raté', 'Wie scoorde?': 'Qui a marqué ?', 'Wie miste?': 'Qui a raté ?', '⏱ Time-out': '⏱ Temps mort', 'Time-out (wij)': 'Temps mort (nous)', 'Time-out tegenstander': 'Temps mort adversaire',
+  '🧤 Kies de keeper in doel': '🧤 Choisis le gardien dans le but', '🧤 In doel:': '🧤 Dans le but :', 'wissel': 'changer', 'Simpel': 'Simple', 'Uitgebreid': 'Détaillé', 'Goal / mis': 'But / raté', 'Gemist': 'Raté', 'Goal': 'But', 'Mis': 'Raté', 'Wie scoorde?': 'Qui a marqué ?', 'Wie miste?': 'Qui a raté ?', '⏱ Time-out': '⏱ Temps mort', 'Time-out': 'Temps mort', 'Time-out (wij)': 'Temps mort (nous)', 'Time-out tegenstander': 'Temps mort adversaire',
   'Redding keeper genoteerd': 'Arrêt du gardien noté', 'Balverlies genoteerd': 'Perte de balle notée', 'Goal tegenstander genoteerd': 'But adverse noté', '· keeper': '· gardien', 'Laatste actie ongedaan gemaakt': 'Dernière action annulée',
 };
 
