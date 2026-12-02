@@ -5,11 +5,16 @@ import { schotStats, scoreUitEvents, keeperStats, verschilMetClubee, formatKlok 
 import { compTag } from '../comp-tag.js';
 import { PLOEG } from '../config.js';
 import { heeftFunctie } from '../lib/ploeg.js';
+import { klassementHtml } from './klassement.js';
 import { opSeizoen, gekozenSeizoen } from '../seizoen-keuze.js';
 
 export async function wedstrijdenView() {
   laden();
-  const matches = opSeizoen(await q(sb.from('matches').select('*, goals(aantal)').order('datum', { ascending: false })), m => m.datum);
+  const [alleMatches, klassement] = await Promise.all([
+    q(sb.from('matches').select('*, goals(aantal)').order('datum', { ascending: false })),
+    klassementHtml(),
+  ]);
+  const matches = opSeizoen(alleMatches, m => m.datum);
   toon(`
     <div class="paginakop"><div><h1>Wedstrijden</h1><p class="zacht">Vul per wedstrijd de goals van elke speler in.</p></div>
       <a class="knop tweede" href="#/import">Goals importeren</a></div>
@@ -24,7 +29,7 @@ export async function wedstrijdenView() {
         <div><button class="knop">Toevoegen en goals invullen</button></div>
       </form>
     </section>
-    <section class="kaart">
+    <div class="${klassement ? 'met-klassement' : ''}"><section class="kaart">
       ${matches.length ? `<table class="tabel"><thead><tr><th>Datum</th><th>Tegenstander</th><th></th><th>Uitslag</th></tr></thead>
         <tbody>${matches.map(m => `<tr>
           <td>${formatDatum(m.datum)}</td>
@@ -32,7 +37,8 @@ export async function wedstrijdenView() {
           <td><span class="label">${m.thuis ? 'thuis' : 'uit'}</span></td>
           <td>${m.score_voor != null ? `<b>${m.score_voor} – ${m.score_tegen}</b> ${m.score_voor > m.score_tegen ? '<span class="label ok">W</span>' : m.score_voor < m.score_tegen ? '<span class="label">V</span>' : '<span class="label">G</span>'}` : `${m.goals.reduce((t, g) => t + g.aantal, 0)} goals`}</td></tr>`).join('')}</tbody></table>`
       : '<p class="leeg">Nog geen wedstrijden.</p>'}
-    </section>`);
+    </section>
+    ${klassement ? `<aside class="klassementen">${klassement}</aside>` : ''}</div>`);
 
   document.getElementById('nieuwForm').onsubmit = async e => {
     e.preventDefault();

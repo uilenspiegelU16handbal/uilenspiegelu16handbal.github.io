@@ -15,6 +15,8 @@ git pull -q --rebase origin main
 rm -rf test && mkdir test
 cp "$BRON/index.html" "$BRON/manifest.webmanifest" "$BRON/sw.js" test/
 cp -r "$BRON/css" "$BRON/js" "$BRON/img" test/
+# Eigen kopie van de Clubee-gegevens, enkel gebruikt voor het klassement op de testversie
+mkdir -p test/data && cp "$BRON"/data/clubee*.json test/data/
 # Eigen naam voor de geïnstalleerde test-app, zodat hij niet verward wordt met de echte
 sed -i 's/"name": "\([^"]*\)"/"name": "TEST \1"/; s/"short_name": "\([^"]*\)"/"short_name": "TEST Uilenspiegel"/' test/manifest.webmanifest
 # Heren 1-testversie: /test/heren1/
