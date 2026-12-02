@@ -132,6 +132,7 @@ export async function statsView(matchId) {
       </div>
 
       ${keepersHtml(ev)}
+      ${match.selectie?.length ? `<section class="kaart"><h3>👥 Selectie <span class="zacht">${match.selectie.length}</span></h3><p>${spelers.filter(s => match.selectie.includes(s.id)).map(s => esc(kort(s))).join(' · ')}</p></section>` : ''}
       <section class="kaart"><h3>Per speler</h3>
         <table class="tabel"><thead><tr><th>Speler</th><th>Goals</th><th>Schoten</th><th>%</th><th>Gestopt</th><th>Mis</th><th>Balverlies</th><th>2 min</th></tr></thead>
         <tbody>${perSpeler.map(({ sp, r, straf, verlies }) => `<tr><td>${esc(kort(sp))}</td><td><b>${r.goal.aantal}</b></td><td>${r.schoten}</td>
