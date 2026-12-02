@@ -1,7 +1,7 @@
 // Ploegen op dezelfde site: de ploeg volgt uit het pad (U16 bovenaan, Heren 1 onder /heren1/).
 // Elke ploeg heeft een eigen Supabase-project. De "anon" keys mogen publiek staan: de database beschermt zichzelf (RLS).
 
-const ALLES = { rapporten: true, xp: true, trainingen: true, schieten: true, playbook: true, opstelling: true, ploegstats: false };
+const ALLES = { rapporten: true, xp: true, trainingen: true, schieten: true, playbook: true, opstelling: true, ploegstats: false, keeperLive: false };
 
 export const PLOEGEN = {
   u16: {
@@ -18,7 +18,7 @@ export const PLOEGEN = {
     anonKey: 'sb_publishable_BiEfnFRE20TYUxUf3FB6Ww_Ana8NT1P',
     opslagSleutel: 'sb-heren1',       // eigen inlogsessie, los van U16
     dataBestand: 'clubee-heren1.json',
-    functies: { rapporten: false, xp: false, trainingen: false, schieten: false, playbook: false, opstelling: false, ploegstats: true },
+    functies: { rapporten: false, xp: false, trainingen: false, schieten: false, playbook: false, opstelling: false, ploegstats: true, keeperLive: true },
   },
 };
 
