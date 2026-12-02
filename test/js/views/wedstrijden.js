@@ -143,7 +143,7 @@ function liveSamenvatting(events, spelers, goals) {
     <details class="ouder"><summary>Volledig verloop (${events.length} acties)</summary>
       ${[...events].sort((a, b) => (a.helft - b.helft) || (a.seconde - b.seconde)).map(e => `<div class="logrij">
         <span class="zacht">${e.helft}e ${formatKlok(e.seconde)}</span>
-        <span>${e.soort === 'tegengoal' ? `Tegengoal${e.player_id ? ` (keeper ${esc(naam(e.player_id))})` : ''}` : e.soort === 'redding_keeper' ? `🧤 Redding ${esc(naam(e.player_id))}` : e.soort === 'twee_min_tegen' ? '2 min tegenstander' :
+        <span>${e.soort === 'tegengoal' ? `Tegengoal${e.player_id ? ` (keeper ${esc(naam(e.player_id))})` : ''}` : e.soort === 'redding_keeper' ? `🧤 Redding ${esc(naam(e.player_id))}` : e.soort === 'twee_min_tegen' ? '2 min tegenstander' : e.soort === 'time_out' ? 'Time-out (wij)' : e.soort === 'time_out_tegen' ? 'Time-out tegenstander' :
           e.soort === 'twee_min' ? `2 min ${esc(naam(e.player_id))}` : e.soort === 'balverlies' ? `Balverlies${e.player_id ? ` ${esc(naam(e.player_id))}` : ''}` : `${esc(naam(e.player_id))}: ${esc(e.resultaat)} (${esc(e.positie)})`}</span><span></span></div>`).join('')}
     </details></section>`;
 }
