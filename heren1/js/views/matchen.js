@@ -5,14 +5,16 @@ import { sessie } from '../app.js';
 import { formatDatum } from '../lib/voortgang.js';
 import { perMatchOverzicht } from '../lib/live.js';
 import { opSeizoen, gekozenSeizoen } from '../seizoen-keuze.js';
+import { klassementHtml } from './klassement.js';
 
 export async function mijnMatchenView() {
   laden();
   const speler = await q(sb.from('players').select('id, naam').eq('user_id', sessie.user.id).maybeSingle());
   if (!speler) { location.hash = '#/'; return; }
-  const [goals, events] = await Promise.all([
+  const [goals, events, klassement] = await Promise.all([
     q(sb.from('goals').select('*, matches(*)').eq('player_id', speler.id)),
     q(sb.from('match_events').select('*').eq('player_id', speler.id)).catch(() => []),
+    klassementHtml(),
   ]);
   const extraIds = [...new Set(events.map(e => e.match_id))].filter(id => !goals.some(g => g.matches?.id === id));
   const extra = extraIds.length ? await q(sb.from('matches').select('*').in('id', extraIds)) : [];
@@ -21,6 +23,7 @@ export async function mijnMatchenView() {
 
   toon(`<a class="terug" href="#/">← Home</a>
     <div class="paginakop"><div><h1>Mijn matchen</h1><p class="zacht">${rijen.length} wedstrijden</p></div></div>
+    ${klassement}
     ${rijen.length ? `<div class="match-lijst">${rijen.map(r => `<section class="kaart match-kaart">
         <div class="rij tussen">
           <div><b>${r.match.thuis ? 'Thuis' : 'Uit'} tegen ${esc(r.match.tegenstander)}</b><br>
