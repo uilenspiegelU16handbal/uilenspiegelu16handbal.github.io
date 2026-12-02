@@ -2,14 +2,16 @@
 import { esc } from '../ui.js';
 import { korteNaam } from '../lib/clubee.js';
 import { formatDatum } from '../lib/voortgang.js';
-import { DATA_MAP, DATA_BESTAND } from '../omgeving.js';
+import { DATA_MAP, DATA_BESTAND, IS_TEST } from '../omgeving.js';
 import { PLOEG } from '../config.js';
 import { heeftFunctie } from '../lib/ploeg.js';
 
 export async function klassementHtml() {
   if (!heeftFunctie(PLOEG, 'klassement')) return '';
-  const data = await fetch(`${DATA_MAP}${DATA_BESTAND}?t=${Date.now()}`, { cache: 'no-store' })
-    .then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const lees = pad => fetch(`${pad}${DATA_BESTAND}?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  // Testversie: eerst haar eigen kopie (test/data/), zodat een nieuw klassement te zien is voor het live staat
+  const test = IS_TEST ? await lees('/test/data/') : null;
+  const data = test?.klassementen?.length ? test : await lees(DATA_MAP);
   const lijst = data?.klassementen || [];
   if (!lijst.length) return '';
   return lijst.map(k => {

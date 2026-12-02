@@ -697,3 +697,8 @@ label.vinkje input { width: auto; margin: 0; flex: none; }
 /* Klassement (U16) */
 .klassement-tabel th, .klassement-tabel td { padding-left: .35rem; padding-right: .35rem; white-space: nowrap; }
 .klassement-tabel td:nth-child(2) { white-space: normal; }
+/* Wedstrijden: klassement naast de lijst op een breed scherm, eronder op een gsm */
+.met-klassement { display: grid; gap: 1.2rem; align-items: start; }
+.klassementen { display: grid; gap: 1.2rem; }
+.met-klassement > .kaart, .klassementen > .kaart { margin: 0; }
+@media (min-width: 1000px) { .met-klassement { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
