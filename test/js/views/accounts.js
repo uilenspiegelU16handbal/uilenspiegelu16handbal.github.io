@@ -7,7 +7,8 @@ import { verwijderAccountVenster } from '../verwijder.js';
 export async function accountsView() {
   laden();
   const [profielen, spelers] = await Promise.all([
-    q(sb.from('profiles').select('id, email, role, kan_watchen').order('email'))
+    q(sb.from('profiles').select('id, email, role, kan_watchen, mag_testen').order('email'))
+      .catch(() => q(sb.from('profiles').select('id, email, role, kan_watchen').order('email')))
       .catch(() => q(sb.from('profiles').select('id, email, role').order('email'))),
     q(sb.from('players').select('id, naam, user_id').not('user_id', 'is', null)),
   ]);
@@ -17,10 +18,11 @@ export async function accountsView() {
 
   toon(`<div class="paginakop"><div><h1>Accounts</h1>
       <p class="zacht">Iedereen die een account aanmaakte. Zet het vinkje <b>Matchwatcher</b> aan voor wie live matchen mag ingeven.
-      Een speler kan ook matchwatcher zijn; een watcher zonder speler ziet geen rapporten.</p></div>
+      Een speler kan ook matchwatcher zijn; een watcher zonder speler ziet geen rapporten.
+      Met <b>Testversie</b> mag een account ook de testversie (/test/) bekijken, als speler (bv. je tweede e-mailadres).</p></div>
       <a class="knop tweede" href="#/logboek">📜 Logboek</a></div>
     <section class="kaart">
-      <table class="tabel"><thead><tr><th>E-mail</th><th>Speler</th><th>Rol</th><th>Matchwatcher</th><th></th></tr></thead><tbody>
+      <table class="tabel"><thead><tr><th>E-mail</th><th>Speler</th><th>Rol</th><th>Matchwatcher</th><th>Testversie</th><th></th></tr></thead><tbody>
       ${profielen.map(p => `<tr>
         <td>${esc(p.email)}</td>
         <td>${spelerVan[p.id] ? esc(spelerVan[p.id]) : '<span class="zacht">—</span>'}</td>
@@ -28,6 +30,9 @@ export async function accountsView() {
         <td>${p.role === 'trainer' || p.id === sessie.user.id ? '<span class="zacht">alles</span>' : `
           <label class="schakelaar"><input type="checkbox" data-id="${p.id}" ${isWatcher(p) ? 'checked' : ''}>
           <span>${isWatcher(p) ? 'ja' : 'nee'}</span></label>`}</td>
+        <td>${p.role === 'trainer' || p.id === sessie.user.id ? '<span class="zacht">altijd</span>' : `
+          <label class="schakelaar"><input type="checkbox" data-test="${p.id}" ${p.mag_testen ? 'checked' : ''}>
+          <span>${p.mag_testen ? 'ja' : 'nee'}</span></label>`}</td>
         <td>${p.role === 'trainer' || p.id === sessie.user.id ? '' : `<div class="rij" style="gap:.4rem"><button class="knop tweede klein" data-ww="${p.id}">Nieuw wachtwoord</button>
           <button class="knop gevaar klein" data-weg="${p.id}">Verwijderen</button></div>`}</td></tr>`).join('')}
       </tbody></table>
@@ -55,7 +60,19 @@ ${ww.trim()}`);
     }
   });
 
-  document.querySelectorAll('.schakelaar input').forEach(v => v.onchange = async () => {
+  document.querySelectorAll('input[data-test]').forEach(v => v.onchange = async () => {
+    v.disabled = true;
+    try {
+      await q(sb.rpc('zet_testtoegang', { gebruiker: v.dataset.test, aan: v.checked }));
+      melding(v.checked ? 'Mag nu de testversie bekijken' : 'Mag de testversie niet meer bekijken');
+      accountsView();
+    } catch (err) {
+      melding(/zet_testtoegang|schema cache|function/i.test(err.message) ? 'Voer eerst supabase/update-24-testtoegang.sql uit in Supabase.' : err.message, 'fout');
+      v.checked = !v.checked; v.disabled = false;
+    }
+  });
+
+  document.querySelectorAll('input[data-id]').forEach(v => v.onchange = async () => {
     v.disabled = true;
     try {
       await q(sb.rpc('zet_watcher', { gebruiker: v.dataset.id, aan: v.checked }));

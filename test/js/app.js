@@ -33,7 +33,7 @@ import { mijnStatsView } from './views/mijnstats.js';
 import { IS_TEST } from './omgeving.js';
 import { startVertaling } from './lib/vertaal.js';
 
-export const sessie = { user: null, rol: null, watcher: false, beidePloegen: false };
+export const sessie = { user: null, rol: null, watcher: false, beidePloegen: false, testen: false };
 
 // Accounts die altijd tussen U16 en Heren 1 mogen wisselen (SHA-256 van het e-mailadres, geen adres in de code)
 const BEIDE_PLOEGEN = ['185b3fd4c6a34b6dd92bb522afe3720e9fffbe2bd198fe48266ef29a6d823a83'];
@@ -54,7 +54,7 @@ function wisselLink() {
 }
 
 // Versie van de site (zichtbaar onderaan in "Meer"), handig om te zien of een gsm de nieuwste versie heeft
-export const VERSIE = '2026-12-03.5';
+export const VERSIE = '2026-12-03.6';
 
 document.title = (IS_TEST ? 'TEST · ' : '') + PLOEGNAAM;
 if (IS_TEST) document.body.classList.add('testversie');
@@ -274,10 +274,12 @@ function nietBevestigd(email) {
 
 async function laadRol() {
   // kan_watchen bestaat pas na update-7; zonder die kolom gewoon de rol lezen
-  const p = await q(sb.from('profiles').select('role, kan_watchen').eq('id', sessie.user.id).maybeSingle())
-    .catch(() => q(sb.from('profiles').select('role').eq('id', sessie.user.id).maybeSingle()));
+  // mag_testen bestaat pas na update-24, kan_watchen na update-7: telkens terugvallen op minder kolommen
+  const lees = kolommen => q(sb.from('profiles').select(kolommen).eq('id', sessie.user.id).maybeSingle());
+  const p = await lees('role, kan_watchen, mag_testen').catch(() => lees('role, kan_watchen')).catch(() => lees('role'));
   sessie.rol = p?.role === 'watcher' ? 'speler' : (p?.role || 'speler');
   sessie.watcher = p?.role === 'watcher' || !!p?.kan_watchen;
+  sessie.testen = !!p?.mag_testen;
   sessie.beidePloegen = await emailHash(sessie.user.email).then(h => BEIDE_PLOEGEN.includes(h)).catch(() => false);
 }
 
@@ -288,11 +290,11 @@ async function route() {
   markeerActief();
   const [, pad, a, b] = location.hash.split('/');
   try {
-    // Testversie: enkel voor trainers
-    if (IS_TEST && sessie.rol !== 'trainer') {
+    // Testversie: enkel voor trainers en voor accounts met het vinkje "Testversie" (bij Accounts)
+    if (IS_TEST && sessie.rol !== 'trainer' && !sessie.testen) {
       return toon(`<section class="kaart smal leeg"><h2>Testversie</h2>
         <p>Deze testversie is enkel voor trainers. Gebruik de gewone app:</p>
-        <p><a class="knop" href="../">Naar de app</a></p></section>`);
+        <p><a class="knop" href="${PLOEG.id === 'heren1' ? '/heren1/' : '/'}">Naar de app</a></p></section>`);
     }
     if (pad === 'app') return installeerView();
     if (!mag(pad)) return await homeView();   // onderdeel bestaat niet voor deze ploeg
