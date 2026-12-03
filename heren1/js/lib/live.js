@@ -179,3 +179,11 @@ export function zetKlok(k, seconden, nuMs) {
   const s = Math.max(0, Math.floor(seconden));
   return k.sinds != null ? { ...k, basis: s, sinds: nuMs } : { ...k, basis: s };
 }
+
+// Einde van de helft: een lopende klok die de helftduur haalt, stopt precies op het einde (anders null)
+export function eindeHelft(k, nuMs) {
+  if (k.sinds == null || klokSeconden(k, nuMs) < k.helftDuur) return null;
+  return { ...k, basis: k.helftDuur, sinds: null };
+}
+// Staat de klok stil op (of na) het einde van de helft?
+export const helftVoorbij = (k, nuMs) => k.sinds == null && klokSeconden(k, nuMs) >= k.helftDuur;

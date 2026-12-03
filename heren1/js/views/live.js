@@ -6,7 +6,7 @@ import { heeftFunctie } from '../lib/ploeg.js';
 import { isDoelman } from '../lib/badges.js';
 import {
   VELDPOSITIES, RESULTATEN, positieNaam, scoreUitEvents, actieveStraffen, formatKlok,
-  klokSeconden, startKlok, pauzeerKlok, volgendeHelft, huidigeKeeper, zetKlok, wisselSelectie, spelersVoorMatch, MAX_SELECTIE,
+  klokSeconden, startKlok, pauzeerKlok, volgendeHelft, huidigeKeeper, zetKlok, eindeHelft, helftVoorbij, wisselSelectie, spelersVoorMatch, MAX_SELECTIE,
 } from '../lib/live.js';
 import { sessie } from '../app.js';
 import { leesKlok, bewaarKlok, lokaleEvents, haalVanServer, voegToe, verwijder, synchroniseer, wachtend } from '../live-opslag.js';
@@ -27,9 +27,12 @@ export async function liveView(matchId) {
 
   const spelerVan = id => spelers.find(s => s.id === id);
   const kort = s => s ? `#${s.rugnummer ?? '?'} ${s.naam.split(' ')[0]}` : 'Onbekend';
-  let klok = leesKlok(matchId, match.helft_minuten || 25);
+  // Duur van een helft: vast per ploeg (Heren 1: 30 min), anders die van de match (U16: 25 min)
+  const helftMinuten = PLOEG.helftMinuten || match.helft_minuten || 25;
+  let klok = leesKlok(matchId, helftMinuten);
   // Klok van de server nemen als die recenter is (bv. andere gsm)
   if (match.klok && (match.klok.bijgewerkt || 0) > (klok.bijgewerkt || 0)) klok = match.klok;
+  klok = { ...klok, helftDuur: helftMinuten * 60 };
   const deelKlok = () => {
     klok = { ...klok, bijgewerkt: Date.now() };
     bewaarKlok(matchId, klok);
@@ -64,6 +67,7 @@ export async function liveView(matchId) {
         <button class="knop tweede klein" id="helftKnop">2e helft</button>
       </div>
       <div id="straffen" class="straffen"></div>
+      <p class="helft-einde" id="helftEinde" hidden></p>
       ${metKeeper ? '<div class="keeper-balk"><button class="keeper-keuze" id="selectieKnop"></button><button class="keeper-keuze" id="keeperKnop"></button></div>' : ''}
     </section>
     ${metKeeper ? `<div class="live-modus"><div class="tabs">
@@ -98,12 +102,30 @@ export async function liveView(matchId) {
   // ---------- Tekenen ----------
   const nuKlok = () => ({ helft: klok.helft, seconde: klokSeconden(klok, Date.now()) });
 
+  // Heren 1: aantal helften; op het einde van een helft stopt de klok vanzelf
+  const AANTAL_HELFTEN = 2;
   function tekenKlok() {
+    if (metKeeper) {
+      const gestopt = eindeHelft(klok, Date.now());
+      if (gestopt) {
+        klok = gestopt; deelKlok();
+        melding(klok.helft >= AANTAL_HELFTEN ? 'Einde van de match' : `Einde ${klok.helft}e helft · klok gepauzeerd`);
+      }
+    }
     const sec = klokSeconden(klok, Date.now());
     document.getElementById('klok').textContent = formatKlok(sec);
     document.getElementById('klok').classList.toggle('over', sec >= klok.helftDuur);
     document.getElementById('helft').textContent = `${klok.helft}e helft`;
-    document.getElementById('klokKnop').textContent = klok.sinds != null ? '⏸ Pauze' : '▶ Start';
+    const voorbij = metKeeper && helftVoorbij(klok, Date.now());
+    const matchKlaar = voorbij && klok.helft >= AANTAL_HELFTEN;
+    const kk = document.getElementById('klokKnop');
+    kk.textContent = klok.sinds != null ? '⏸ Pauze' : voorbij ? (matchKlaar ? 'Match afgelopen' : `▶ Start ${klok.helft + 1}e helft`) : '▶ Start';
+    kk.disabled = matchKlaar;
+    const einde = document.getElementById('helftEinde');
+    einde.hidden = !voorbij;
+    if (voorbij) einde.innerHTML = matchKlaar
+      ? `🏁 <b>Einde van de match</b> · <a href="#/stats/${match.id}/live">Bekijk de stats</a>`
+      : `⏸ <b>Einde ${klok.helft}e helft</b> · tik op Start voor de ${klok.helft + 1}e helft`;
     document.getElementById('helftKnop').textContent = `${klok.helft + 1}e helft`;
     const straffen = actieveStraffen(events, nuKlok(), klok.helftDuur);
     document.getElementById('straffen').innerHTML = straffen.map(s =>
@@ -376,6 +398,13 @@ export async function liveView(matchId) {
     melding('Laatste actie ongedaan gemaakt');
   };
   const startStop = () => {
+    // Helft voorbij: Start begint meteen de volgende helft (vanaf 0:00)
+    if (metKeeper && helftVoorbij(klok, Date.now())) {
+      if (klok.helft >= AANTAL_HELFTEN) return;
+      klok = startKlok(volgendeHelft(klok), Date.now());
+      deelKlok(); tekenKlok();
+      return;
+    }
     klok = klok.sinds != null ? pauzeerKlok(klok, Date.now()) : startKlok(klok, Date.now());
     deelKlok(); tekenKlok();
   };
