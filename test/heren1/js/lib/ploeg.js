@@ -19,6 +19,7 @@ export const PLOEGEN = {
     anonKey: 'sb_publishable_BiEfnFRE20TYUxUf3FB6Ww_Ana8NT1P',
     opslagSleutel: 'sb-heren1',       // eigen inlogsessie, los van U16
     dataBestand: 'clubee-heren1.json',
+    helftMinuten: 30,                                             // elke helft duurt 30 minuten
     standaardFoto: null, fotoCredit: null,                        // geen eigen standaardfoto: trainer uploadt er een
     functies: { rapporten: false, xp: false, trainingen: false, schieten: false, playbook: false, opstelling: false, ploegstats: true, keeperLive: true, klassement: false },
   },

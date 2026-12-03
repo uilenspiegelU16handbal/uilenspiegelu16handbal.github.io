@@ -27,9 +27,12 @@ export async function liveView(matchId) {
 
   const spelerVan = id => spelers.find(s => s.id === id);
   const kort = s => s ? `#${s.rugnummer ?? '?'} ${s.naam.split(' ')[0]}` : 'Onbekend';
-  let klok = leesKlok(matchId, match.helft_minuten || 25);
+  // Duur van een helft: vast per ploeg (Heren 1: 30 min), anders die van de match (U16: 25 min)
+  const helftMinuten = PLOEG.helftMinuten || match.helft_minuten || 25;
+  let klok = leesKlok(matchId, helftMinuten);
   // Klok van de server nemen als die recenter is (bv. andere gsm)
   if (match.klok && (match.klok.bijgewerkt || 0) > (klok.bijgewerkt || 0)) klok = match.klok;
+  klok = { ...klok, helftDuur: helftMinuten * 60 };
   const deelKlok = () => {
     klok = { ...klok, bijgewerkt: Date.now() };
     bewaarKlok(matchId, klok);
