@@ -1,6 +1,6 @@
 // Ploegstats (Heren 1): topschutters en uitslagen van de hele ploeg, voor trainer en spelers.
 import { sb, q } from '../supabase.js';
-import { toon, esc, laden } from '../ui.js';
+import { toon, esc, laden, naamNV } from '../ui.js';
 import { sessie } from '../app.js';
 import { formatDatum } from '../lib/voortgang.js';
 import { topschutters } from '../lib/ploegstats.js';
@@ -57,7 +57,7 @@ export async function ploegstatsView() {
         const [sv, st] = officieel ? [m.score_voor, m.score_tegen] : [ls.voor, ls.tegen];
         const u = Math.sign(sv - st);
         const label = u > 0 ? '<span class="label ok">W</span>' : u < 0 ? '<span class="label">V</span>' : '<span class="label">G</span>';
-        const binnen = `<span><b>${esc(m.tegenstander)}</b><br><small class="zacht">${formatDatum(m.datum)} · ${m.thuis ? 'thuis' : 'uit'}</small></span>
+        const binnen = `<span><b>${naamNV(m.tegenstander)}</b><br><small class="zacht">${formatDatum(m.datum)} · ${m.thuis ? 'thuis' : 'uit'}</small></span>
           <span class="uitslag-score">${sv} – ${st} ${officieel ? label : '<span class="label">live</span>'}</span>`;
         // Iedereen: tik op een match voor alle stats
         return `<a class="uitslag-rij" href="#/stats/${esc(m.id)}">${binnen}</a>`;

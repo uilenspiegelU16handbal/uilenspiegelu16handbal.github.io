@@ -1,6 +1,6 @@
 // Speler: zijn cijfers per wedstrijd (Clubee + live schoten).
 import { sb, q } from '../supabase.js';
-import { toon, esc, laden } from '../ui.js';
+import { toon, esc, laden, naamNV } from '../ui.js';
 import { sessie } from '../app.js';
 import { formatDatum } from '../lib/voortgang.js';
 import { perMatchOverzicht } from '../lib/live.js';
@@ -26,7 +26,7 @@ export async function mijnMatchenView() {
     ${klassement}
     ${rijen.length ? `<div class="match-lijst">${rijen.map(r => `<section class="kaart match-kaart">
         <div class="rij tussen">
-          <div><b>${r.match.thuis ? 'Thuis' : 'Uit'} tegen ${esc(r.match.tegenstander)}</b><br>
+          <div><b>${r.match.thuis ? 'Thuis' : 'Uit'} tegen ${naamNV(r.match.tegenstander)}</b><br>
             <small class="zacht">${formatDatum(r.match.datum)}${r.match.score_voor != null ? ` · ${r.match.score_voor} – ${r.match.score_tegen}` : ''}</small>
             ${r.uitslag ? uitslagLabel[r.uitslag] : ''}</div>
           <div class="match-goals"><b>${r.goals ?? (r.live ? r.live.goal : '–')}</b><small class="zacht">goals</small></div>

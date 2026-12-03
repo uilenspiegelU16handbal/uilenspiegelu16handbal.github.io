@@ -1,5 +1,5 @@
 import { sb, q } from '../supabase.js';
-import { toon, esc, laden, melding, vandaag } from '../ui.js';
+import { toon, esc, laden, melding, vandaag, naamNV } from '../ui.js';
 import { formatDatum } from '../lib/voortgang.js';
 import { schotStats, scoreUitEvents, keeperStats, verschilMetClubee, formatKlok } from '../lib/live.js';
 import { compTag } from '../comp-tag.js';
@@ -33,7 +33,7 @@ export async function wedstrijdenView() {
       ${matches.length ? `<table class="tabel"><thead><tr><th>Datum</th><th>Tegenstander</th><th></th><th>Uitslag</th></tr></thead>
         <tbody>${matches.map(m => `<tr>
           <td>${formatDatum(m.datum)}</td>
-          <td><a href="#/wedstrijd/${m.id}">${esc(m.tegenstander)}</a> ${compTag(m.competitie)}</td>
+          <td><a href="#/wedstrijd/${m.id}">${naamNV(m.tegenstander)}</a> ${compTag(m.competitie)}</td>
           <td><span class="label">${m.thuis ? 'thuis' : 'uit'}</span></td>
           <td>${m.score_voor != null ? `<b>${m.score_voor} – ${m.score_tegen}</b> ${m.score_voor > m.score_tegen ? '<span class="label ok">W</span>' : m.score_voor < m.score_tegen ? '<span class="label">V</span>' : '<span class="label">G</span>'}` : `${m.goals.reduce((t, g) => t + g.aantal, 0)} goals`}</td></tr>`).join('')}</tbody></table>`
       : '<p class="leeg">Nog geen wedstrijden.</p>'}
@@ -67,7 +67,7 @@ export async function wedstrijdView(id) {
 
   toon(`<a class="terug" href="#/wedstrijden">← Alle wedstrijden</a>
     <section class="kaart">
-      <div class="rapport-kop"><div><h1>${esc(m.tegenstander)}</h1>
+      <div class="rapport-kop"><div><h1>${naamNV(m.tegenstander)}</h1>
         <p class="zacht">${formatDatum(m.datum)} · ${m.thuis ? 'thuis' : 'uit'}${m.score_voor != null ? ` · <b>${m.score_voor} – ${m.score_tegen}</b> (Clubee)` : ''}</p></div>
         <div class="rij">${heeftFunctie(PLOEG, 'opstelling') ? `<a class="knop tweede" href="#/opstelling/${m.id}">📋 Opstelling</a>` : ''}
           <a class="knop tweede" href="#/stats/${m.id}">📊 Live statistieken</a>

@@ -1,7 +1,7 @@
 // Statistieken van een wedstrijd (live ingegeven), ververst automatisch terwijl de watcher ingeeft.
 // Trainer: via de wedstrijd. Heren 1: ook voor spelers, via Ploegstats.
 import { sb, q } from '../supabase.js';
-import { toon, esc, laden, bijVerlaten } from '../ui.js';
+import { toon, esc, laden, bijVerlaten, naamNV } from '../ui.js';
 import { PLOEGNAAM, PLOEG } from '../config.js';
 import { heeftFunctie } from '../lib/ploeg.js';
 import { sessie } from '../app.js';
@@ -33,7 +33,7 @@ export async function statsView(matchId, van = null) {
   toon(`${van === 'live' ? `<a class="terug" href="#/live/${match.id}">← Terug naar de match</a>`
     : trainer ? `<a class="terug" href="#/wedstrijd/${match.id}">← Wedstrijd</a>` : '<a class="terug" href="#/ploegstats">← Ploegstats</a>'}
     <section class="scorebord">
-      <div class="ploegen"><span>${esc(thuisLinks ? PLOEGNAAM : match.tegenstander)}</span><b id="sScore">0 – 0</b><span>${esc(thuisLinks ? match.tegenstander : PLOEGNAAM)}</span></div>
+      <div class="ploegen"><span>${naamNV(thuisLinks ? PLOEGNAAM : match.tegenstander)}</span><b id="sScore">0 – 0</b><span>${naamNV(thuisLinks ? match.tegenstander : PLOEGNAAM)}</span></div>
       <div class="klokrij"><span id="sHelft"></span><b id="sKlok">–</b></div>
       <div id="sStraffen" class="straffen"></div>
     </section>
