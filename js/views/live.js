@@ -84,6 +84,7 @@ export async function liveView(matchId) {
       <button class="live-knop terugdraai breed" id="kOngedaan">↶ Ongedaan</button>
     </div>
     <p class="sync zacht" id="sync"></p>
+    ${metKeeper ? `<a class="knop tweede stats-knop" href="#/stats/${match.id}/live">📊 Stats van de match bekijken</a>` : ''}
     <section class="kaart"><h3>Verloop</h3><div id="log"></div></section>
   </div>
   <div class="paneel" id="paneel" hidden></div>
