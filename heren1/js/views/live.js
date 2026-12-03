@@ -104,6 +104,8 @@ export async function liveView(matchId) {
 
   // Heren 1: aantal helften; op het einde van een helft stopt de klok vanzelf
   const AANTAL_HELFTEN = 2;
+  // Heren 1: doorlopende matchtijd (2e helft telt verder van 30:00 tot 60:00)
+  const doorlopend = (sec, helft = klok.helft) => (metKeeper ? sec + (helft - 1) * klok.helftDuur : sec);
   function tekenKlok() {
     if (metKeeper) {
       const gestopt = eindeHelft(klok, Date.now());
@@ -113,7 +115,7 @@ export async function liveView(matchId) {
       }
     }
     const sec = klokSeconden(klok, Date.now());
-    document.getElementById('klok').textContent = formatKlok(sec);
+    document.getElementById('klok').textContent = formatKlok(doorlopend(sec));
     document.getElementById('klok').classList.toggle('over', sec >= klok.helftDuur);
     document.getElementById('helft').textContent = `${klok.helft}e helft`;
     const voorbij = metKeeper && helftVoorbij(klok, Date.now());
@@ -166,7 +168,7 @@ export async function liveView(matchId) {
       });
     }
     document.getElementById('log').innerHTML = events.length ? [...events].reverse().map(e => `
-      <div class="logrij"><span class="zacht">${e.helft}e ${formatKlok(e.seconde)}</span><span>${beschrijf(e)}</span>
+      <div class="logrij"><span class="zacht">${e.helft}e ${formatKlok(doorlopend(e.seconde, e.helft))}</span><span>${beschrijf(e)}</span>
         <button class="knop-link zacht" data-weg="${e.id}" aria-label="Verwijderen">✕</button></div>`).join('')
       : '<p class="zacht">Nog niets ingegeven. Start de klok en tik op een knop.</p>';
     document.querySelectorAll('[data-weg]').forEach(b => b.onclick = () => {
@@ -416,23 +418,25 @@ export async function liveView(matchId) {
   };
   // Tijd aanpassen: tik op de klok, kies minuut en seconde (een lopende klok loopt daarna gewoon verder)
   document.getElementById('klok').onclick = () => {
-    const nu = klokSeconden(klok, Date.now());
+    const nu = doorlopend(klokSeconden(klok, Date.now()));
+    const begin = doorlopend(0);   // matchtijd waarop deze helft begon (Heren 1: 0:00 of 30:00)
     toonPaneel(`Tijd aanpassen <span class="zacht">${klok.helft}e helft</span>`, `
       <form id="klokForm" class="formulier">
         <div class="velden klok-velden">
-          <label>Minuut<input type="number" name="min" min="0" max="${Math.ceil(klok.helftDuur / 60)}" value="${Math.floor(nu / 60)}" inputmode="numeric" required></label>
+          <label>Minuut<input type="number" name="min" min="${Math.floor(begin / 60)}" max="${Math.ceil((begin + klok.helftDuur) / 60)}" value="${Math.floor(nu / 60)}" inputmode="numeric" required></label>
           <label>Seconde<input type="number" name="sec" min="0" max="59" value="${nu % 60}" inputmode="numeric" required></label>
         </div>
         <div class="rij"><button class="knop">Tijd zetten</button>
           <button type="button" class="knop tweede" data-plus="-60">−1 min</button><button type="button" class="knop tweede" data-plus="60">+1 min</button></div>
       </form>`, () => {
-      const zet = sec => { klok = zetKlok(klok, sec, Date.now()); deelKlok(); tekenKlok(); sluit(); melding(`Klok op ${formatKlok(Math.max(0, sec))}`); };
+      // sec = getoonde matchtijd; intern wordt het de tijd binnen de helft
+      const zet = sec => { const s = Math.max(begin, sec); klok = zetKlok(klok, s - begin, Date.now()); deelKlok(); tekenKlok(); sluit(); melding(`Klok op ${formatKlok(s)}`); };
       document.getElementById('klokForm').onsubmit = e => {
         e.preventDefault();
         const f = new FormData(e.target);
         zet(Number(f.get('min')) * 60 + Math.min(59, Number(f.get('sec'))));
       };
-      paneel.querySelectorAll('[data-plus]').forEach(b => b.onclick = () => zet(klokSeconden(klok, Date.now()) + Number(b.dataset.plus)));
+      paneel.querySelectorAll('[data-plus]').forEach(b => b.onclick = () => zet(doorlopend(klokSeconden(klok, Date.now())) + Number(b.dataset.plus)));
     });
   };
   document.getElementById('helftKnop').onclick = () => {
