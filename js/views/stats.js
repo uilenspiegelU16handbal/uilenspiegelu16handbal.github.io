@@ -50,7 +50,9 @@ export async function statsView(matchId, van = null) {
 
   function tekenKlok() {
     const k = match.klok;
-    document.getElementById('sKlok').textContent = k ? formatKlok(klokSeconden(k, Date.now())) : '–';
+    // Heren 1: doorlopende matchtijd (2e helft van 30:00 tot 60:00)
+    const extra = k && heeftFunctie(PLOEG, 'keeperLive') ? (k.helft - 1) * k.helftDuur : 0;
+    document.getElementById('sKlok').textContent = k ? formatKlok(klokSeconden(k, Date.now()) + extra) : '–';
     document.getElementById('sHelft').textContent = k ? `${k.helft}e helft${k.sinds == null ? ' · gepauzeerd' : ''}` : 'klok niet gestart';
     const nu = k ? { helft: k.helft, seconde: klokSeconden(k, Date.now()) } : null;
     document.getElementById('sStraffen').innerHTML = nu ? actieveStraffen(events, nu, k.helftDuur).map(s =>
