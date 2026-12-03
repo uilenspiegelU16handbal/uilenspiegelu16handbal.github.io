@@ -1,6 +1,6 @@
 // Startpagina: elke persoon ziet zijn eigen taken.
 import { sb, q } from '../supabase.js';
-import { toon, esc, laden, melding } from '../ui.js';
+import { toon, esc, laden, melding, naamNV } from '../ui.js';
 import { sessie } from '../app.js';
 import { formatDatum } from '../lib/voortgang.js';
 import { laadMatchenVanVandaag, matchStartHtml, koppelMatchStart } from './matchstart.js';
@@ -48,7 +48,7 @@ async function volgendeMatchHtml(naVandaag = false, spelerId = null) {
   return `<a class="volgende-match" href="#/kalender">
     <span class="vm-label">Volgende match</span>
     <span class="vm-wanneer"><b>${wanneer}</b>${v.uur ? ` · ${esc(v.uur)}` : ''}</span>
-    <span class="vm-wie">${v.thuis ? 'Thuis tegen' : 'Uit bij'} <b>${esc(v.tegenstander)}</b> ${compTag(v.competitie)}</span>
+    <span class="vm-wie">${v.thuis ? 'Thuis tegen' : 'Uit bij'} <b>${naamNV(v.tegenstander)}</b> ${compTag(v.competitie)}</span>
     <span class="vm-pijl" aria-hidden="true">📆</span></a>${opst}`;
 }
 function vandaagPlusEen() { const d = new Date(vandaag() + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); }

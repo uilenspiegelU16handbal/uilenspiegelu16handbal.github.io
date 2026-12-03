@@ -1,6 +1,6 @@
 // Live matchwatcher: tijdens de wedstrijd schoten, tegengoals en 2 minuten ingeven.
 import { sb, q } from '../supabase.js';
-import { toon, esc, laden, melding, bijVerlaten } from '../ui.js';
+import { toon, esc, laden, melding, bijVerlaten, naamNV } from '../ui.js';
 import { PLOEGNAAM, PLOEG } from '../config.js';
 import { heeftFunctie } from '../lib/ploeg.js';
 import { isDoelman } from '../lib/badges.js';
@@ -56,8 +56,8 @@ export async function liveView(matchId) {
     <a class="terug" href="${sessie.rol !== 'trainer' ? '#/watcher' : `#/wedstrijd/${match.id}`}">← ${sessie.rol !== 'trainer' ? 'Wedstrijden' : 'Wedstrijd'}</a>
     <section class="scorebord">
       ${thuisLinks
-        ? `<div class="ploegen"><span>${esc(PLOEGNAAM)}</span><b id="score">0 – 0</b><span>${esc(match.tegenstander)}</span></div>`
-        : `<div class="ploegen"><span>${esc(match.tegenstander)}</span><b id="score">0 – 0</b><span>${esc(PLOEGNAAM)}</span></div>`}
+        ? `<div class="ploegen"><span>${naamNV(PLOEGNAAM)}</span><b id="score">0 – 0</b><span>${naamNV(match.tegenstander)}</span></div>`
+        : `<div class="ploegen"><span>${naamNV(match.tegenstander)}</span><b id="score">0 – 0</b><span>${naamNV(PLOEGNAAM)}</span></div>`}
       <div class="klokrij">
         <span id="helft"></span><button class="klok-knop" id="klok" title="Tik om de tijd aan te passen">0:00</button>
         <button class="knop klein" id="klokKnop">▶ Start</button>
@@ -114,9 +114,9 @@ export async function liveView(matchId) {
     const zone = e.doelzone ? ` ${ZONE_PIJL[e.doelzone - 1]}` : '';
     if (e.soort === 'tegengoal') return `<span class="rood">Tegengoal</span>${zone}${e.player_id ? ` · keeper <b>${esc(kort(spelerVan(e.player_id)))}</b>` : ''}`;
     if (e.soort === 'redding_keeper') return `🧤 <span class="ok">Redding</span>${zone} <b>${esc(kort(spelerVan(e.player_id)))}</b>`;
-    if (e.soort === 'twee_min_tegen') return `2 min ${esc(match.tegenstander)}`;
-    if (e.soort === 'time_out') return `⏱ Time-out ${esc(PLOEGNAAM)}`;
-    if (e.soort === 'time_out_tegen') return `⏱ Time-out ${esc(match.tegenstander)}`;
+    if (e.soort === 'twee_min_tegen') return `2 min ${naamNV(match.tegenstander)}`;
+    if (e.soort === 'time_out') return `⏱ Time-out ${naamNV(PLOEGNAAM)}`;
+    if (e.soort === 'time_out_tegen') return `⏱ Time-out ${naamNV(match.tegenstander)}`;
     if (e.soort === 'twee_min') return `2 min <b>${esc(kort(spelerVan(e.player_id)))}</b>`;
     if (e.soort === 'balverlies') return e.player_id ? `Balverlies <b>${esc(kort(spelerVan(e.player_id)))}</b>` : 'Balverlies';
     const res = e.resultaat === 'goal' ? '<span class="ok">GOAL</span>' : esc(RESULTATEN[e.resultaat] || '');
@@ -350,7 +350,7 @@ export async function liveView(matchId) {
   };
   document.getElementById('kStraf').onclick = () => {
     const m = nuKlok();
-    kiesSpeler('2 minuten voor…', `<button class="speler-tegel tegen" data-tegen="1"><b>✕</b><span>${esc(match.tegenstander)}</span></button>`, id => {
+    kiesSpeler('2 minuten voor…', `<button class="speler-tegel tegen" data-tegen="1"><b>✕</b><span>${naamNV(match.tegenstander)}</span></button>`, id => {
       bewaar({ soort: 'twee_min', player_id: id, helft: m.helft, seconde: m.seconde }); sluit();
     });
     const t = paneel.querySelector('[data-tegen]');

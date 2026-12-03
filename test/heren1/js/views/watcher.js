@@ -1,6 +1,6 @@
 // Startscherm van de matchwatcher: wedstrijd kiezen of aanmaken, dan live ingeven.
 import { sb, q } from '../supabase.js';
-import { toon, esc, laden, melding, vandaag } from '../ui.js';
+import { toon, esc, laden, melding, vandaag, naamNV } from '../ui.js';
 import { formatDatum } from '../lib/voortgang.js';
 import { lokaleDatum } from '../lib/datum.js';
 
@@ -16,7 +16,7 @@ export async function watcherView() {
     ${matches.length ? `<div class="kies-lijst">${matches.map(m => `
       <a class="kies-speler" href="#/live/${m.id}" style="text-decoration:none">
         <span class="nummer klein-nummer">${m.datum === vandaagStr ? '▶' : formatDatum(m.datum).slice(0, 2)}</span>
-        <span>${esc(m.tegenstander)}<br><small class="zacht">${formatDatum(m.datum)} · ${m.thuis ? 'thuis' : 'uit'}
+        <span>${naamNV(m.tegenstander)}<br><small class="zacht">${formatDatum(m.datum)} · ${m.thuis ? 'thuis' : 'uit'}
           ${m.datum === vandaagStr ? ' · <b>vandaag</b>' : ''}</small></span></a>`).join('')}</div>`
       : '<p>Er staan geen wedstrijden klaar voor deze week.</p>'}
     <section class="kaart" style="margin-top:1.2rem">

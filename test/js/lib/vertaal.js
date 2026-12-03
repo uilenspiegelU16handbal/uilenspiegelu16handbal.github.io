@@ -68,7 +68,32 @@ const WOORDEN = {
   '🧤 Keeper pakt': '🧤 Arrêt gardien', 'Goal tegenstander': 'But adversaire', 'Welke keeper staat in doel?': 'Quel gardien est dans le but ?', 'Er is nog geen speler met de positie': "Il n'y a encore aucun joueur avec la position", 'Doelman': 'Gardien', 'Vraag de trainer om de keeper(s) de positie Doelman te geven.': "Demande à l'entraîneur de donner la position Gardien au(x) gardien(s).",
   '🧤 Kies de keeper in doel': '🧤 Choisis le gardien dans le but', '🧤 In doel:': '🧤 Dans le but :', 'wissel': 'changer', 'Simpel': 'Simple', 'Uitgebreid': 'Détaillé', 'Goal / mis': 'But / raté', 'Gemist': 'Raté', 'Goal': 'But', 'Mis': 'Raté', 'Wie scoorde?': 'Qui a marqué ?', 'Wie miste?': 'Qui a raté ?',
   // matchstats
-  '← Ploegstats': '← Stats équipe', 'Tijd aanpassen': 'Ajuster le temps', 'Minuut': 'Minute', 'Seconde': 'Seconde', 'Tijd zetten': 'Régler le temps', '−1 min': '−1 min', '+1 min': '+1 min', 'Tik om de tijd aan te passen': 'Touche pour ajuster le temps', '🧤 Redding · waar in het doel?': '🧤 Arrêt · où dans le but ?', 'Goal tegenstander · waar in het doel?': 'But adverse · où dans le but ?', 'Ons doel: gestopt / op doel per plek (gezien vanuit de schutter)': 'Notre but : arrêtés / cadrés par zone (vu du tireur)', '📊 Stats van de match bekijken': '📊 Voir les stats du match', '← Terug naar de match': '← Retour au match', 'Hele match': 'Match entier', '1e helft': '1re mi-temps', 'Schoten': 'Tirs', 'Gestopt door keeper': 'Arrêtés par le gardien', 'Gestopt door hun keeper': 'Arrêtés par leur gardien', 'Gestopt door onze keeper': 'Arrêtés par notre gardien',
+  '← Ploegstats': '← Stats équipe',
+  // startpagina trainer, match van vandaag, wedstrijden, spelers (Heren 1)
+  '🤾 Match van vandaag': '🤾 Match du jour', 'Match van vandaag': 'Match du jour', '📊 Live statistieken': '📊 Stats en direct', 'Live statistieken': 'Stats en direct',
+  '▶ Match volgen (zelf ingeven)': '▶ Suivre le match (noter soi-même)', 'Match volgen (zelf ingeven)': 'Suivre le match (noter soi-même)',
+  'Er staat vandaag geen match in de kalender.': "Il n'y a pas de match aujourd'hui dans le calendrier.",
+  'Andere match aanmaken (bv. een oefenmatch)': 'Créer un autre match (ex. un match amical)', 'Match aanmaken': 'Créer un match',
+  'Aanmaken en volgen': 'Créer et suivre', 'Match aangemaakt': 'Match créé', 'Die match bestaat al.': 'Ce match existe déjà.',
+  'Hoi coach 👋': 'Salut coach 👋', 'uitslagen, live stats, verloop': 'résultats, stats en direct, déroulement',
+  'Clubee of een lijst plakken': 'Clubee ou coller une liste', 'matchwatchers aanduiden': 'désigner les observateurs',
+  'Ploegfoto wijzigen': 'Changer la photo', 'Andere ploegfoto': 'Autre photo', 'Ploegfoto toevoegen': "Ajouter une photo d'équipe",
+  'Uploaden…': 'Envoi…', 'Ploegfoto opgeslagen': 'Photo enregistrée',
+  'Vul per wedstrijd de goals van elke speler in.': 'Remplis les buts de chaque joueur par match.', 'Goals importeren': 'Importer les buts',
+  'Nieuwe wedstrijd': 'Nouveau match', 'Toevoegen en goals invullen': 'Ajouter et remplir les buts', 'Uitslag': 'Résultat',
+  'Nog geen wedstrijden.': 'Pas encore de matchs.', '← Alle wedstrijden': '← Tous les matchs', '▶ Zelf ingeven': '▶ Noter soi-même',
+  'Pogingen (optioneel)': 'Tentatives (optionnel)', 'Laat een veld leeg als de speler niet meespeelde.': "Laisse vide si le joueur n'a pas joué.",
+  'Goals opslaan': 'Enregistrer les buts', 'Wedstrijd verwijderen': 'Supprimer le match', 'Goals opgeslagen': 'Buts enregistrés',
+  '🧤 Keepers:': '🧤 Gardiens :', 'Balverlies:': 'Perte de balle :', 'Goals/schoten': 'Buts/tirs',
+  'Die wedstrijd bestaat al op deze datum.': 'Ce match existe déjà à cette date.',
+  'Deze wedstrijd en alle goals ervan verwijderen?': 'Supprimer ce match et tous ses buts ?',
+  'Naam': 'Nom', 'E-mail (om in te loggen)': 'E-mail (pour se connecter)', 'Positie(s)': 'Position(s)', '(maximum 2)': '(maximum 2)',
+  'Lijst importeren': 'Importer une liste', '+ Speler toevoegen': '+ Ajouter un joueur', 'Nieuwe speler': 'Nouveau joueur',
+  'Nog geen rugnummer': 'Pas encore de numéro', 'kan inloggen': 'peut se connecter', 'nog niet geregistreerd': 'pas encore inscrit',
+  'geen e-mail': 'pas d\'e-mail', 'geen rugnummer': 'pas de numéro', 'Geen positie': 'Pas de position', 'Speler toegevoegd': 'Joueur ajouté',
+  'Gardien': 'Gardien', 'Linkerhoek': 'Ailier gauche', 'Linkeropbouw': 'Arrière gauche', 'Spelverdeler': 'Demi-centre',
+  'Rechteropbouw': 'Arrière droit', 'Rechterhoek': 'Ailier droit', 'Cirkelloper': 'Pivot', 'Midden': 'Centre', 'Cirkel': 'Pivot',
+  '7 meter': '7 mètres', 'Tegenaanval': 'Contre-attaque', 'Thuis tegen': 'À domicile contre', 'Uit tegen': "À l'extérieur contre", 'Tijd aanpassen': 'Ajuster le temps', 'Minuut': 'Minute', 'Seconde': 'Seconde', 'Tijd zetten': 'Régler le temps', '−1 min': '−1 min', '+1 min': '+1 min', 'Tik om de tijd aan te passen': 'Touche pour ajuster le temps', '🧤 Redding · waar in het doel?': '🧤 Arrêt · où dans le but ?', 'Goal tegenstander · waar in het doel?': 'But adverse · où dans le but ?', 'Ons doel: gestopt / op doel per plek (gezien vanuit de schutter)': 'Notre but : arrêtés / cadrés par zone (vu du tireur)', '📊 Stats van de match bekijken': '📊 Voir les stats du match', '← Terug naar de match': '← Retour au match', 'Hele match': 'Match entier', '1e helft': '1re mi-temps', 'Schoten': 'Tirs', 'Gestopt door keeper': 'Arrêtés par le gardien', 'Gestopt door hun keeper': 'Arrêtés par leur gardien', 'Gestopt door onze keeper': 'Arrêtés par notre gardien',
   'Tegengoals': 'Buts encaissés', 'Reddingen keeper': 'Arrêts du gardien', '2 minuten': '2 minutes', 'Time-outs': 'Temps morts',
   '🧤 Keepers': '🧤 Gardiens', 'Keeper': 'Gardien', 'Reddingen': 'Arrêts', 'Op doel': 'Cadrés', '% gestopt': '% arrêtés',
   'Van waar wordt geschoten?': "D'où tire-t-on ?", 'Waar in het doel?': 'Où dans le but ?', 'Per speler': 'Par joueur',
@@ -96,6 +121,10 @@ const REGELS = [
   [/^op (\d+) schoten op doel$/, (_, n) => `sur ${n} tirs cadrés`],
   [/^(\d+) (goals|reddingen|missers)$/, (_, n, w) => `${n} ${{ goals: 'buts', reddingen: 'arrêts', missers: 'ratés' }[w]}`],
   [/^● live · bijgewerkt (.+)$/, (_, w) => `● live · mis à jour ${w === 'zonet' ? "à l'instant" : w.replace('geleden', '').trim() + ' plus tôt'}`],
+  [/^(\d+) spelers(.*)$/, (_, n, r) => `${n} joueurs${r.replace(/(\d+) zonder nummer/, '$1 sans numéro').replace(/(\d+) zonder rapport dit seizoen/, '$1 sans rapport cette saison')}`],
+  [/^om (\d{1,2}[:.]\d{2}) · vandaag$/, (_, u) => `à ${u} · aujourd'hui`],
+  [/^wie logde in, welke fouten$/, () => 'qui s\'est connecté, quelles erreurs'],
+  [/^(\d+) matchen · (\d+) goals$/, (_, m, g) => `${m} matchs · ${g} buts`],
   [/^Hoi (.+)$/, (_, n) => `Salut ${n.replace(/^matchwatcher\b/, 'observateur')}`],
   [/^(\d\d\/\d\d\/\d{4}) · (thuis|uit)$/, (_, d, t) => `${d} · ${t === 'thuis' ? 'domicile' : 'extérieur'}`],
   [/^Seizoen (\d{4}-\d{2,4})$/, (_, s) => `Saison ${s}`],
@@ -139,6 +168,7 @@ function vertaalBoom(knoop) {
     return;
   }
   if (knoop.nodeType !== 1 || OVERSLAAN.has(knoop.nodeName)) return;
+  if (knoop.getAttribute('translate') === 'no' && knoop !== document.documentElement) return;   // bv. ploegnamen
   for (const a of ATTR) if (knoop.hasAttribute(a)) {
     const v = knoop.getAttribute(a), n = vertaal(v);
     if (n !== v) knoop.setAttribute(a, n);

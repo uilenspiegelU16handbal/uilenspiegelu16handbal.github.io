@@ -1,6 +1,6 @@
 // Matchvoorbereiding: opstelling op een handbalveld. Slepen (muis én vinger) of tikken: speler -> positie.
 import { sb, q } from '../supabase.js';
-import { toon, esc, laden, melding, vandaag, bijVerlaten } from '../ui.js';
+import { toon, esc, laden, melding, vandaag, bijVerlaten, naamNV } from '../ui.js';
 import { sessie } from '../app.js';
 import { formatDatum } from '../lib/voortgang.js';
 import { VELD7, legeOpstelling, plaats, haalWeg, ingedeeld, telling } from '../lib/opstelling.js';
@@ -35,7 +35,7 @@ export async function voorbereidingView() {
   toon(`<div class="paginakop"><div><h1>Matchvoorbereiding</h1><p class="zacht">Kies een match en sleep je spelers op het veld.</p></div></div>
     <section class="kaart">${komend.length ? komend.map((k, i) => `<div class="kal-lijn">
         <span class="kl-datum"><b>${Number(k.datum.slice(8))}</b><small>${formatDatum(k.datum).slice(3, 5)}</small></span>
-        <span class="kl-tekst"><b>${k.thuis ? 'Thuis tegen' : 'Uit bij'} ${esc(k.tegenstander)} ${compTag(k.competitie)}</b>
+        <span class="kl-tekst"><b>${k.thuis ? 'Thuis tegen' : 'Uit bij'} ${naamNV(k.tegenstander)} ${compTag(k.competitie)}</b>
           <small class="zacht">${k.uur ? `om ${esc(k.uur)}` : ''} ${k.match_id ? status(k.match_id) : '<span class="label">nog leeg</span>'}</small></span>
         <button class="knop klein" data-i="${i}">Opstelling</button></div>`).join('')
       : '<p class="leeg">Geen komende matchen in de kalender.</p>'}</section>`);
@@ -66,7 +66,7 @@ export async function opstellingView(matchId) {
 
   toon(`<a class="terug" href="#/voorbereiding">← Matchvoorbereiding</a>
     <div class="paginakop"><div><h1>Opstelling</h1>
-      <p class="zacht">${match.thuis ? 'Thuis tegen' : 'Uit bij'} <b>${esc(match.tegenstander)}</b> ${compTag(match.competitie)} · ${formatDatum(match.datum)}</p></div>
+      <p class="zacht">${match.thuis ? 'Thuis tegen' : 'Uit bij'} <b>${naamNV(match.tegenstander)}</b> ${compTag(match.competitie)} · ${formatDatum(match.datum)}</p></div>
       <div class="rij">
         <button class="knop tweede klein" id="vorige">Vorige overnemen</button>
         <button class="knop tweede klein" id="wis">Leegmaken</button>
@@ -200,7 +200,7 @@ async function opstellingLezen(matchId) {
   const mij = sessie.user ? (await q(sb.from('players').select('id').eq('user_id', sessie.user.id).maybeSingle()).catch(() => null))?.id : null;
   toon(`<a class="terug" href="#/">← Home</a>
     <div class="paginakop"><div><h1>Opstelling</h1>
-      <p class="zacht">${match.thuis ? 'Thuis tegen' : 'Uit bij'} <b>${esc(match.tegenstander)}</b> ${compTag(match.competitie)} · ${formatDatum(match.datum)}</p></div></div>
+      <p class="zacht">${match.thuis ? 'Thuis tegen' : 'Uit bij'} <b>${naamNV(match.tegenstander)}</b> ${compTag(match.competitie)} · ${formatDatum(match.datum)}</p></div></div>
     <div class="opst-raster">
       <section class="veld-kaart"><div class="veld7">${VELD_SVG}
         ${VELD7.map(p => { const s = speler(data.posities?.[p.code]); return `<div class="slot ${s ? 'vol' : ''} ${s?.id === mij ? 'ik' : ''}" style="left:${p.x}%;top:${p.y}%">

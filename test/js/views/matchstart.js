@@ -1,6 +1,6 @@
 // Blok "Match van vandaag" (trainer en watcher): matchen uit de kalender staan al klaar; één tik om te volgen.
 import { sb, q } from '../supabase.js';
-import { esc, melding, vandaag } from '../ui.js';
+import { esc, melding, vandaag, naamNV } from '../ui.js';
 import { formatDatum } from '../lib/voortgang.js';
 import { laadKalender, maakMatchVoor } from '../kalender-data.js';
 import { compTag } from '../comp-tag.js';
@@ -19,7 +19,7 @@ export function matchStartHtml(matchen, { trainer = false } = {}) {
   return `<section class="kaart match-start">
     <h2>🤾 Match van vandaag <span class="zacht" style="font-size:1rem">${formatDatum(vandaag())}</span></h2>
     ${matchen.length ? matchen.map((m, i) => `<div class="match-vandaag">
-        <div><b>${m.thuis ? 'Thuis' : 'Uit'} tegen ${esc(m.tegenstander)}</b> ${compTag(m.competitie)}${m.uur ? ` <span class="zacht">om ${esc(m.uur)}</span>` : ''}</div>
+        <div><b>${m.thuis ? 'Thuis' : 'Uit'} tegen ${naamNV(m.tegenstander)}</b> ${compTag(m.competitie)}${m.uur ? ` <span class="zacht">om ${esc(m.uur)}</span>` : ''}</div>
         <div class="rij">
           ${trainer ? `${heeftFunctie(PLOEG, 'opstelling') ? `<button class="knop tweede" data-i="${i}" data-naar="opstelling">📋 Opstelling</button>` : ''}
           <button class="knop" data-i="${i}" data-naar="stats">📊 Live statistieken</button>` : ''}
