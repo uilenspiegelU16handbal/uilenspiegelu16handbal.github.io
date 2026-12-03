@@ -1,5 +1,5 @@
 // Kalender met alle matchen: maandoverzicht, bladeren tot een jaar vooruit, lijst van de maand eronder.
-import { toon, esc, laden, vandaag } from '../ui.js';
+import { toon, esc, laden, vandaag, naamNV } from '../ui.js';
 import { sessie } from '../app.js';
 import { laadKalender } from '../kalender-data.js';
 import { maandRaster, MAANDEN, DAGEN } from '../lib/kalender.js';
@@ -52,7 +52,7 @@ export async function kalenderView() {
           <span class="kal-nr">${c.dag}</span>
           ${dag.map(k => `<span class="kal-match ${k.status} ${k.thuis ? 'thuis' : 'uit'}" title="${esc(label(k))}">
             <span class="km-uur">${k.status === 'gespeeld' && k.score_voor != null ? `${k.score_voor}–${k.score_tegen}` : esc(k.uur ?? '')}</span>
-            <span class="km-naam">${k.competitie === 'VHV' ? '<b class="km-vhv">VHV</b> ' : ''}${esc(k.tegenstander)}</span></span>`).join('')}
+            <span class="km-naam">${k.competitie === 'VHV' ? '<b class="km-vhv">VHV</b> ' : ''}${naamNV(k.tegenstander)}</span></span>`).join('')}
         </div>`;
       }).join('');
 
