@@ -731,3 +731,11 @@ label.vinkje input { width: auto; margin: 0; flex: none; }
 .speler-tegel.gekozen b { color: #fff; }
 /* Live: knop naar de stats van de match */
 .stats-knop { display: block; width: 100%; text-align: center; margin: .4rem 0 1rem; padding: .9rem; font-size: 1.05rem; }
+
+/* Live: tik op de klok om de tijd aan te passen */
+.klok-knop { font: inherit; color: inherit; background: none; border: 0; padding: 0 .2rem; cursor: pointer;
+  border-bottom: 2px dashed transparent; }
+.klok-knop:hover, .klok-knop:focus-visible { border-bottom-color: var(--lijn); outline: none; }
+.klok-velden { grid-template-columns: 1fr 1fr; }
+.klokrij .klok-knop { font: 800 1.8rem/1 var(--display); min-width: 4.5ch; text-align: center; }
+.klokrij .klok-knop.over { color: var(--accent); }

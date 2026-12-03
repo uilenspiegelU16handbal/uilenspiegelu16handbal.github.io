@@ -6,7 +6,7 @@ import { heeftFunctie } from '../lib/ploeg.js';
 import { isDoelman } from '../lib/badges.js';
 import {
   VELDPOSITIES, RESULTATEN, positieNaam, scoreUitEvents, actieveStraffen, formatKlok,
-  klokSeconden, startKlok, pauzeerKlok, volgendeHelft, huidigeKeeper, wisselSelectie, spelersVoorMatch, MAX_SELECTIE,
+  klokSeconden, startKlok, pauzeerKlok, volgendeHelft, huidigeKeeper, zetKlok, wisselSelectie, spelersVoorMatch, MAX_SELECTIE,
 } from '../lib/live.js';
 import { sessie } from '../app.js';
 import { leesKlok, bewaarKlok, lokaleEvents, haalVanServer, voegToe, verwijder, synchroniseer, wachtend } from '../live-opslag.js';
@@ -59,7 +59,7 @@ export async function liveView(matchId) {
         ? `<div class="ploegen"><span>${esc(PLOEGNAAM)}</span><b id="score">0 – 0</b><span>${esc(match.tegenstander)}</span></div>`
         : `<div class="ploegen"><span>${esc(match.tegenstander)}</span><b id="score">0 – 0</b><span>${esc(PLOEGNAAM)}</span></div>`}
       <div class="klokrij">
-        <span id="helft"></span><b id="klok">0:00</b>
+        <span id="helft"></span><button class="klok-knop" id="klok" title="Tik om de tijd aan te passen">0:00</button>
         <button class="knop klein" id="klokKnop">▶ Start</button>
         <button class="knop tweede klein" id="helftKnop">2e helft</button>
       </div>
@@ -384,6 +384,27 @@ export async function liveView(matchId) {
     if (metKeeper && klok.sinds == null && !selectie.length) return kiesSelectie(() => (keeper ? startStop() : kiesKeeper(startStop)));
     if (metKeeper && klok.sinds == null && !keeper) return kiesKeeper(startStop);
     startStop();
+  };
+  // Tijd aanpassen: tik op de klok, kies minuut en seconde (een lopende klok loopt daarna gewoon verder)
+  document.getElementById('klok').onclick = () => {
+    const nu = klokSeconden(klok, Date.now());
+    toonPaneel(`Tijd aanpassen <span class="zacht">${klok.helft}e helft</span>`, `
+      <form id="klokForm" class="formulier">
+        <div class="velden klok-velden">
+          <label>Minuut<input type="number" name="min" min="0" max="${Math.ceil(klok.helftDuur / 60)}" value="${Math.floor(nu / 60)}" inputmode="numeric" required></label>
+          <label>Seconde<input type="number" name="sec" min="0" max="59" value="${nu % 60}" inputmode="numeric" required></label>
+        </div>
+        <div class="rij"><button class="knop">Tijd zetten</button>
+          <button type="button" class="knop tweede" data-plus="-60">−1 min</button><button type="button" class="knop tweede" data-plus="60">+1 min</button></div>
+      </form>`, () => {
+      const zet = sec => { klok = zetKlok(klok, sec, Date.now()); deelKlok(); tekenKlok(); sluit(); melding(`Klok op ${formatKlok(Math.max(0, sec))}`); };
+      document.getElementById('klokForm').onsubmit = e => {
+        e.preventDefault();
+        const f = new FormData(e.target);
+        zet(Number(f.get('min')) * 60 + Math.min(59, Number(f.get('sec'))));
+      };
+      paneel.querySelectorAll('[data-plus]').forEach(b => b.onclick = () => zet(klokSeconden(klok, Date.now()) + Number(b.dataset.plus)));
+    });
   };
   document.getElementById('helftKnop').onclick = () => {
     if (!confirm(`Naar de ${klok.helft + 1}e helft? De klok begint dan opnieuw op 0:00.`)) return;

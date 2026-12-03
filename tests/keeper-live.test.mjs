@@ -28,3 +28,14 @@ test('huidigeKeeper: bewaarde keuze, anders laatste keeper-actie', () => {
   assert.equal(huidigeKeeper(ev, null), 'seppe');
   assert.equal(huidigeKeeper([], null), null);
 });
+
+import { zetKlok, klokSeconden, startKlok } from '../js/lib/live.js';
+test('zetKlok: gepauzeerd en lopend naar een gekozen tijd', () => {
+  const k = { helft: 1, basis: 100, sinds: null, helftDuur: 1800 };
+  assert.equal(klokSeconden(zetKlok(k, 600, 5000), 9000), 600);
+  const loopt = startKlok(k, 1000);
+  const gezet = zetKlok(loopt, 900, 20000);
+  assert.equal(klokSeconden(gezet, 20000), 900);
+  assert.equal(klokSeconden(gezet, 30000), 910);
+  assert.equal(klokSeconden(zetKlok(k, -5, 0), 0), 0);
+});
