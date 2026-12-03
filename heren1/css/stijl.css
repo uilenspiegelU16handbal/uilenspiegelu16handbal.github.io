@@ -729,3 +729,5 @@ label.vinkje input { width: auto; margin: 0; flex: none; }
 .keeper-balk .keeper-keuze { margin-top: .6rem; }
 .speler-tegel.gekozen { background: var(--accent); border-color: var(--accent); color: #fff; }
 .speler-tegel.gekozen b { color: #fff; }
+/* Live: knop naar de stats van de match */
+.stats-knop { display: block; width: 100%; text-align: center; margin: .4rem 0 1rem; padding: .9rem; font-size: 1.05rem; }
