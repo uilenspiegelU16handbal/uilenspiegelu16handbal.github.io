@@ -111,8 +111,9 @@ export async function liveView(matchId) {
   }
 
   function beschrijf(e) {
-    if (e.soort === 'tegengoal') return `<span class="rood">Tegengoal</span>${e.player_id ? ` · keeper <b>${esc(kort(spelerVan(e.player_id)))}</b>` : ''}`;
-    if (e.soort === 'redding_keeper') return `🧤 <span class="ok">Redding</span> <b>${esc(kort(spelerVan(e.player_id)))}</b>`;
+    const zone = e.doelzone ? ` ${ZONE_PIJL[e.doelzone - 1]}` : '';
+    if (e.soort === 'tegengoal') return `<span class="rood">Tegengoal</span>${zone}${e.player_id ? ` · keeper <b>${esc(kort(spelerVan(e.player_id)))}</b>` : ''}`;
+    if (e.soort === 'redding_keeper') return `🧤 <span class="ok">Redding</span>${zone} <b>${esc(kort(spelerVan(e.player_id)))}</b>`;
     if (e.soort === 'twee_min_tegen') return `2 min ${esc(match.tegenstander)}`;
     if (e.soort === 'time_out') return `⏱ Time-out ${esc(PLOEGNAAM)}`;
     if (e.soort === 'time_out_tegen') return `⏱ Time-out ${esc(match.tegenstander)}`;
@@ -324,7 +325,17 @@ export async function liveView(matchId) {
   // Actie van de tegenstander, gekoppeld aan de keeper in doel (eerst kiezen als er nog geen is)
   function keeperActie(soort, tekst) {
     const m = nuKlok();
-    const doe = () => { bewaar({ soort, player_id: keeper, helft: m.helft, seconde: m.seconde }); melding(tekst); };
+    const rij = () => ({ soort, player_id: keeper, helft: m.helft, seconde: m.seconde });
+    // Uitgebreid: ook waar in ons doel (gezien vanuit de schutter van de tegenstander)
+    const doe = () => {
+      if (simpel) { bewaar(rij()); melding(tekst); return; }
+      toonPaneel(`${soort === 'redding_keeper' ? '🧤 Redding' : 'Goal tegenstander'} · waar in het doel? <span class="zacht">(gezien vanuit de schutter)</span>`,
+        `<div class="doel-raster">${ZONE_PIJL.map((p, i) => `<button data-zone="${i + 1}">${p}</button>`).join('')}</div>
+        <button class="knop tweede" id="overslaan" style="margin-top:1rem">Overslaan</button>`, () => {
+        paneel.querySelectorAll('[data-zone]').forEach(z => z.onclick = () => { bewaar({ ...rij(), doelzone: Number(z.dataset.zone) }); sluit(); melding(tekst); });
+        document.getElementById('overslaan').onclick = () => { bewaar(rij()); sluit(); melding(tekst); };
+      });
+    };
     if (metKeeper && !keeper) return kiesKeeper(doe);
     doe();
   }
