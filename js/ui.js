@@ -10,6 +10,9 @@ export function esc(v) {
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+// Naam van een ploeg: nooit vertalen (de ploeg "Schoten" is geen "Tirs")
+export const naamNV = v => `<span translate="no">${esc(v)}</span>`;
+
 // Tekst met witregels behouden
 export const tekstBlok = v => esc(v).replace(/\n/g, '<br>');
 
