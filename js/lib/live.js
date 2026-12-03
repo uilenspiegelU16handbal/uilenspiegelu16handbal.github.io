@@ -173,3 +173,9 @@ export function wisselSelectie(selectie, id, max = MAX_SELECTIE) {
 export function spelersVoorMatch(spelers, selectie) {
   return selectie?.length ? spelers.filter(s => selectie.includes(s.id)) : spelers;
 }
+
+// Klok bijstellen naar een gekozen tijd (seconden in de huidige helft); een lopende klok blijft lopen
+export function zetKlok(k, seconden, nuMs) {
+  const s = Math.max(0, Math.floor(seconden));
+  return k.sinds != null ? { ...k, basis: s, sinds: nuMs } : { ...k, basis: s };
+}
