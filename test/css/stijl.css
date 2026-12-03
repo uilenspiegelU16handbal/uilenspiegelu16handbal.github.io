@@ -739,3 +739,8 @@ label.vinkje input { width: auto; margin: 0; flex: none; }
 .klok-velden { grid-template-columns: 1fr 1fr; }
 .klokrij .klok-knop { font: 800 1.8rem/1 var(--display); min-width: 4.5ch; text-align: center; }
 .klokrij .klok-knop.over { color: var(--accent); }
+
+/* Live: einde van een helft */
+.helft-einde { margin: .7rem 0 0; padding: .6rem .8rem; border-radius: 12px; text-align: center;
+  background: color-mix(in srgb, var(--accent) 18%, transparent); border: 1px solid var(--accent); }
+.helft-einde[hidden] { display: none; }
