@@ -79,7 +79,21 @@ export async function statsView(matchId, van = null) {
     return `<section class="kaart"><h3>🧤 Keepers</h3>
       <table class="tabel"><thead><tr><th>Keeper</th><th>Reddingen</th><th>Tegengoals</th><th>Op doel</th><th>% gestopt</th></tr></thead>
       <tbody>${k.map(r => `<tr><td>${esc(r.player_id ? kort(naam(r.player_id)) : 'Onbekend')}</td><td><b>${r.reddingen}</b></td><td>${r.tegen}</td><td>${r.schoten}</td><td>${r.pct ?? '–'}${r.pct != null ? '%' : ''}</td></tr>`).join('')}</tbody></table>
+      ${onsDoelHtml(ev)}
     </section>`;
+  }
+  // Waar in ons doel: per vak gestopt / op doel (enkel als er plekken ingegeven zijn, uitgebreide versie)
+  function onsDoelHtml(ev) {
+    const opDoel = ev.filter(e => (e.soort === 'redding_keeper' || e.soort === 'tegengoal') && e.doelzone);
+    if (!opDoel.length) return '';
+    const vakken = Array.from({ length: 9 }, (_, i) => {
+      const hier = opDoel.filter(e => e.doelzone === i + 1);
+      return { gestopt: hier.filter(e => e.soort === 'redding_keeper').length, totaal: hier.length };
+    });
+    const max = Math.max(1, ...vakken.map(v => v.totaal));
+    return `<p class="zacht" style="text-align:center;margin:1rem 0 .3rem">Ons doel: gestopt / op doel per plek (gezien vanuit de schutter)</p>
+      <div class="doel-raster doelkaart">${vakken.map((v, i) => `<div class="vak" style="background:color-mix(in srgb, var(--goed) ${v.totaal ? Math.round(12 + (v.totaal / max) * 55 * (v.gestopt / v.totaal)) : 0}%, var(--kaart))">
+        ${v.totaal ? `<span><b>${v.gestopt}/${v.totaal}</b>${ZONE_PIJL[i]} gestopt</span>` : ''}</div>`).join('')}</div>`;
   }
 
   function teken() {
