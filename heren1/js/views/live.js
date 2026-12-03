@@ -128,7 +128,10 @@ export async function liveView(matchId) {
     if (voorbij) einde.innerHTML = matchKlaar
       ? `🏁 <b>Einde van de match</b> · <a href="#/stats/${match.id}/live">Bekijk de stats</a>`
       : `⏸ <b>Einde ${klok.helft}e helft</b> · tik op Start voor de ${klok.helft + 1}e helft`;
-    document.getElementById('helftKnop').textContent = `${klok.helft + 1}e helft`;
+    // Er zijn maar 2 helften: in de 2e helft geen knop naar een "3e helft"
+    const hk = document.getElementById('helftKnop');
+    hk.textContent = `${klok.helft + 1}e helft`;
+    hk.hidden = klok.helft >= 2;
     const straffen = actieveStraffen(events, nuKlok(), klok.helftDuur);
     document.getElementById('straffen').innerHTML = straffen.map(s =>
       `<span class="strafje ${s.tegen ? 'tegen' : ''}">⏱ ${s.tegen ? esc(match.tegenstander) : esc(kort(spelerVan(s.player_id)))} ${formatKlok(s.resterend)}</span>`).join('');
@@ -440,7 +443,8 @@ export async function liveView(matchId) {
     });
   };
   document.getElementById('helftKnop').onclick = () => {
-    if (!confirm(`Naar de ${klok.helft + 1}e helft? De klok begint dan opnieuw op 0:00.`)) return;
+    if (klok.helft >= 2) return;
+    if (!confirm(`Naar de ${klok.helft + 1}e helft? ${metKeeper ? `De klok gaat dan verder vanaf ${formatKlok(klok.helftDuur)}.` : 'De klok begint dan opnieuw op 0:00.'}`)) return;
     klok = volgendeHelft(pauzeerKlok(klok, Date.now()));
     deelKlok(); tekenKlok();
   };
