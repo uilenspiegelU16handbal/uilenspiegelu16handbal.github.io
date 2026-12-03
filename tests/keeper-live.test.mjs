@@ -39,3 +39,14 @@ test('zetKlok: gepauzeerd en lopend naar een gekozen tijd', () => {
   assert.equal(klokSeconden(gezet, 30000), 910);
   assert.equal(klokSeconden(zetKlok(k, -5, 0), 0), 0);
 });
+
+import { eindeHelft, helftVoorbij } from '../js/lib/live.js';
+test('eindeHelft: lopende klok stopt precies op het einde van de helft', () => {
+  const k = { helft: 1, basis: 1790, sinds: 0, helftDuur: 1800 };
+  assert.equal(eindeHelft(k, 5000), null);                 // 1795 s: nog bezig
+  const gestopt = eindeHelft(k, 12000);                     // 1802 s: voorbij
+  assert.deepEqual(gestopt, { helft: 1, basis: 1800, sinds: null, helftDuur: 1800 });
+  assert.equal(helftVoorbij(gestopt, 99999), true);
+  assert.equal(helftVoorbij({ ...k, sinds: null, basis: 600 }, 0), false);
+  assert.equal(eindeHelft({ ...k, sinds: null }, 99999), null);   // gepauzeerd: niets doen
+});
