@@ -29,6 +29,7 @@ import { installeerView, alsApp, meldAppGebruik } from './installeer.js';
 import { playbookView, systeemView } from './views/playbook.js';
 import { xpRanglijstView } from './views/xp.js';
 import { ploegstatsView } from './views/ploegstats.js';
+import { mijnStatsView } from './views/mijnstats.js';
 import { IS_TEST } from './omgeving.js';
 import { startVertaling } from './lib/vertaal.js';
 
@@ -53,14 +54,14 @@ function wisselLink() {
 }
 
 // Versie van de site (zichtbaar onderaan in "Meer"), handig om te zien of een gsm de nieuwste versie heeft
-export const VERSIE = '2026-12-03.4';
+export const VERSIE = '2026-12-03.5';
 
 document.title = (IS_TEST ? 'TEST · ' : '') + PLOEGNAAM;
 if (IS_TEST) document.body.classList.add('testversie');
 document.getElementById('ploegnaam').textContent = PLOEGNAAM;
 
 const ICOON = { '#/': '🏠', '#/spelers': '👥', '#/wedstrijden': '🤾', '#/trainingen': '📅', '#/import': '⬇️',
-  '#/accounts': '🔑', '#/kalender': '📆', '#/app': '📲', '#/playbook': '📖', '#/mijn': '📋', '#/matchen': '🤾', '#/watcher': '📝', '#/ploegstats': '📊' };
+  '#/accounts': '🔑', '#/kalender': '📆', '#/app': '📲', '#/playbook': '📖', '#/mijn': '📋', '#/matchen': '🤾', '#/watcher': '📝', '#/ploegstats': '📊', '#/mijnstats': '🎯' };
 
 // Menubalk onderaan op de gsm: de eerste 4 links + "Meer" (de rest en uitloggen)
 function zetOnderbalk(links) {
@@ -90,7 +91,7 @@ function zetNavigatie() {
     ? [['#/', 'Home'], ['#/spelers', 'Spelers'], ['#/wedstrijden', 'Wedstrijden'], ['#/kalender', 'Kalender'], ['#/ploegstats', 'Ploegstats'],
        ['#/trainingen', 'Trainingen'], ['#/playbook', 'Playbook'], ['#/import', 'Importeren'], ['#/accounts', 'Accounts']]
     : heeftFunctie(PLOEG, 'ploegstats')
-      ? [['#/', 'Home'], ['#/ploegstats', 'Ploegstats'], ['#/kalender', 'Kalender'], ...(sessie.watcher ? [['#/watcher', 'Match volgen']] : [])]
+      ? [['#/', 'Home'], ['#/mijnstats', 'Mijn stats'], ['#/ploegstats', 'Ploegstats'], ['#/kalender', 'Kalender'], ...(sessie.watcher ? [['#/watcher', 'Match volgen']] : [])]
       : [['#/', 'Home'], ['#/mijn', 'Mijn rapport'], ['#/matchen', 'Mijn matchen'], ['#/kalender', 'Kalender'], ['#/playbook', 'Playbook'],
          ...(sessie.watcher ? [['#/watcher', 'Match volgen']] : [])]).filter(linkMag);
   const wissel = wisselLink();
@@ -309,6 +310,7 @@ async function route() {
       if (pad === 'schieten') return await schietenView();
       if (pad === 'ploegstats') return await ploegstatsView();
       if (pad === 'stats' && heeftFunctie(PLOEG, 'ploegstats')) return await statsView(a, b);
+      if (pad === 'mijnstats' && heeftFunctie(PLOEG, 'ploegstats')) return await mijnStatsView();
       return await homeView();
     }
     switch (pad) {

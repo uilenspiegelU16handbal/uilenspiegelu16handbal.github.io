@@ -114,7 +114,7 @@ function doelkaartHtml(s) {
 
 // Schoten met een filter per positie: "Alle" of één positie (bv. enkel vanaf de cirkel)
 let schotKaartNr = 0;
-function schotenHtml(events, titel = 'Schoten <span class="zacht">(live genoteerd)</span>', extra = '') {
+export function schotenHtml(events, titel = 'Schoten <span class="zacht">(live genoteerd)</span>', extra = '') {
   const s = schotStats(events);
   if (!s.schoten) return '';
   const nr = ++schotKaartNr;

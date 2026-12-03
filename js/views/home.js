@@ -67,8 +67,14 @@ export async function homeView() {
     delen.push(matchStartHtml(matchen));
   }
   if (speler && !heeftFunctie(PLOEG, 'xp')) {
-    // Heren 1: enkel matchstats
+    // Heren 1: match van vandaag live volgen, eigen stats en ploegstats
+    const vandaagM = sessie.watcher ? [] : await laadMatchenVanVandaag().catch(() => []);
+    if (vandaagM.length) delen.push(`<section class="kaart match-start"><h2>📡 Match van vandaag</h2>
+      ${vandaagM.map(k => `<div class="match-vandaag"><div><b>${k.thuis ? 'Thuis tegen' : 'Uit bij'} ${naamNV(k.tegenstander)}</b>${k.uur ? ` <span class="zacht">om ${esc(k.uur)}</span>` : ''}</div>
+        ${k.match_id ? `<a class="knop" href="#/stats/${esc(k.match_id)}">📡 Volg de match live</a>` : '<span class="zacht">Nog niet gestart</span>'}</div>`).join('')}
+    </section>`);
     delen.push(`<div class="tegels">
+      ${tegel('#/mijnstats', '🎯', 'Mijn stats', 'waar schiet ik, als keeper: waar pak ik')}
       ${tegel('#/ploegstats', '📊', 'Ploegstats', 'topschutters en uitslagen')}
       ${tegel('#/kalender', '📆', 'Kalender', 'alle matchen')}
       ${sessie.watcher ? tegel('#/watcher', '📝', 'Alle matchen volgen', 'als matchwatcher') : ''}
