@@ -7,11 +7,15 @@ import { zoekSpelers } from '../lib/importeer.js';
 import { koppelFotoKnoppen } from '../foto.js';
 import { xpVanSpeler, xpKaartHtml, badgesHtml, meldNieuweBadges } from './xp.js';
 import { log } from '../logboek.js';
+import { PLOEG } from '../config.js';
+import { heeftFunctie } from '../lib/ploeg.js';
 
 export async function mijnView() {
   laden();
   const speler = await q(sb.from('players').select('*').eq('user_id', sessie.user.id).maybeSingle());
   if (!speler) return wieBenJij();
+  // Heren 1: geen rapporten, XP of badges; je eigen cijfers staan bij Mijn stats
+  if (!heeftFunctie(PLOEG, 'rapporten')) { location.hash = '#/mijnstats'; return; }
   const [data, xp] = await Promise.all([laadSpelerData(speler.id), xpVanSpeler(speler.id)]);
   const { html, tekenGrafieken } = renderOverzicht(speler, data, { eigen: true, extra: xpKaartHtml(xp) + badgesHtml(xp.badges) });
   meldNieuweBadges(speler.id, xp.badges);
