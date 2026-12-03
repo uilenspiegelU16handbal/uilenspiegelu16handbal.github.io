@@ -2008,5 +2008,170 @@
    "competitie": "Liga"
   }
  ],
- "bijgewerkt": "2026-12-02T01:50:46.485Z"
+ "klassementen": [
+  {
+   "competitie": "Liga",
+   "reeks": "Heren Liga 1",
+   "rijen": [
+    {
+     "plaats": 1,
+     "ploeg": "Olse Merksem D1 M VHV (Senior M)",
+     "gespeeld": 10,
+     "gewonnen": 10,
+     "gelijk": 0,
+     "verloren": 0,
+     "voor": 367,
+     "tegen": 237,
+     "saldo": 130,
+     "punten": 20,
+     "eigen": false
+    },
+    {
+     "plaats": 2,
+     "ploeg": "DB Gent D1 M VHV (Senior M)",
+     "gespeeld": 10,
+     "gewonnen": 8,
+     "gelijk": 0,
+     "verloren": 2,
+     "voor": 315,
+     "tegen": 299,
+     "saldo": 16,
+     "punten": 16,
+     "eigen": false
+    },
+    {
+     "plaats": 3,
+     "ploeg": "Uilenspiegel D1 M VHV 1 (Senior M)",
+     "gespeeld": 9,
+     "gewonnen": 6,
+     "gelijk": 1,
+     "verloren": 2,
+     "voor": 243,
+     "tegen": 213,
+     "saldo": 30,
+     "punten": 13,
+     "eigen": true
+    },
+    {
+     "plaats": 4,
+     "ploeg": "Dendermonde D1 M VHV 1 (Senior M)",
+     "gespeeld": 10,
+     "gewonnen": 6,
+     "gelijk": 0,
+     "verloren": 4,
+     "voor": 261,
+     "tegen": 263,
+     "saldo": -2,
+     "punten": 12,
+     "eigen": false
+    },
+    {
+     "plaats": 5,
+     "ploeg": "P. Kortessem D1 M VHV 1 (Senior M)",
+     "gespeeld": 10,
+     "gewonnen": 5,
+     "gelijk": 0,
+     "verloren": 5,
+     "voor": 218,
+     "tegen": 215,
+     "saldo": 3,
+     "punten": 10,
+     "eigen": false
+    },
+    {
+     "plaats": 6,
+     "ploeg": "Biobest Sasja D1 M VHV (Senior M)",
+     "gespeeld": 10,
+     "gewonnen": 4,
+     "gelijk": 2,
+     "verloren": 4,
+     "voor": 251,
+     "tegen": 259,
+     "saldo": -8,
+     "punten": 10,
+     "eigen": false
+    },
+    {
+     "plaats": 7,
+     "ploeg": "HK Waasmunster D1 M VHV (Senior M)",
+     "gespeeld": 10,
+     "gewonnen": 4,
+     "gelijk": 1,
+     "verloren": 5,
+     "voor": 274,
+     "tegen": 287,
+     "saldo": -13,
+     "punten": 9,
+     "eigen": false
+    },
+    {
+     "plaats": 8,
+     "ploeg": "Besox Izegem D1 M VHV (Senior M)",
+     "gespeeld": 10,
+     "gewonnen": 4,
+     "gelijk": 0,
+     "verloren": 6,
+     "voor": 290,
+     "tegen": 290,
+     "saldo": 0,
+     "punten": 8,
+     "eigen": false
+    },
+    {
+     "plaats": 9,
+     "ploeg": "Schoten D1 M VHV (Senior M)",
+     "gespeeld": 9,
+     "gewonnen": 3,
+     "gelijk": 0,
+     "verloren": 6,
+     "voor": 235,
+     "tegen": 239,
+     "saldo": -4,
+     "punten": 6,
+     "eigen": false
+    },
+    {
+     "plaats": 10,
+     "ploeg": "HBC Apolloon Spurs D1 M VHV (Senior M)",
+     "gespeeld": 10,
+     "gewonnen": 2,
+     "gelijk": 2,
+     "verloren": 6,
+     "voor": 269,
+     "tegen": 312,
+     "saldo": -43,
+     "punten": 6,
+     "eigen": false
+    },
+    {
+     "plaats": 11,
+     "ploeg": "H. Bilzen D1 M VHV (Senior M)",
+     "gespeeld": 10,
+     "gewonnen": 2,
+     "gelijk": 1,
+     "verloren": 7,
+     "voor": 236,
+     "tegen": 301,
+     "saldo": -65,
+     "punten": 5,
+     "eigen": false
+    },
+    {
+     "plaats": 12,
+     "ploeg": "Hubo D1 M VHV (Senior M)",
+     "gespeeld": 10,
+     "gewonnen": 1,
+     "gelijk": 1,
+     "verloren": 8,
+     "voor": 237,
+     "tegen": 281,
+     "saldo": -44,
+     "punten": 3,
+     "eigen": false
+    }
+   ],
+   "url": "https://www.clubee.com/handballbelgium/standings-371073v4/leagues/18707/seasons/220"
+  }
+ ],
+ "bijgewerkt": "2026-12-03T06:46:56.185Z"
 }
