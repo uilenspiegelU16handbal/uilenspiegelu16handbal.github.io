@@ -4,6 +4,7 @@ import { toon, esc, laden, melding, naamNV } from '../ui.js';
 import { sessie } from '../app.js';
 import { formatDatum } from '../lib/voortgang.js';
 import { laadMatchenVanVandaag, matchStartHtml, koppelMatchStart } from './matchstart.js';
+import { bereidOfflineVoor } from '../offline.js';
 import { mijnView } from './mijn.js';
 import { openTraining } from './trainingen.js';
 import { installeerHtml, koppelInstalleer } from '../installeer.js';
@@ -64,6 +65,7 @@ export async function homeView() {
   const delen = [];
   if (sessie.watcher) {
     const matchen = await laadMatchenVanVandaag();
+    bereidOfflineVoor(matchen.map(m => m.match_id));   // voor als de wifi in de sporthal wegvalt
     delen.push(matchStartHtml(matchen));
   }
   if (speler && !heeftFunctie(PLOEG, 'xp')) {
@@ -122,11 +124,13 @@ async function trainerHome() {
     q(sb.from('players').select('id, rugnummer')),
     q(sb.from('reports').select('player_id, datum')).then(r => opSeizoen(r, x => x.datum)),
   ]);
+  bereidOfflineVoor(matchen.map(m => m.match_id));   // voor als de wifi in de sporthal wegvalt
   const metRapport = new Set(rapporten.map(r => r.player_id));
   const zonderRapport = spelers.filter(s => !metRapport.has(s.id)).length;
   const zonderNummer = spelers.filter(s => s.rugnummer == null).length;
 
-  const held = await heroHtml({ groet: 'Hoi coach 👋', trainer: true });
+  const groet = sessie.maker ? 'Hoi maker 👋' : sessie.naam ? `Hoi ${voornaam(sessie.naam)} 👋` : 'Hoi coach 👋';
+  const held = await heroHtml({ groet, trainer: true });
   toon(`<div class="home">
     ${held}
     ${matchStartHtml(matchen, { trainer: true })}
