@@ -1,13 +1,14 @@
 // Trainer: overzicht van accounts en wie matchwatcher is (een speler kan ook watcher zijn).
 import { sb, q } from '../supabase.js';
 import { toon, esc, laden, melding } from '../ui.js';
-import { sessie } from '../app.js';
+import { sessie, isMaker } from '../app.js';
 import { verwijderAccountVenster } from '../verwijder.js';
 
 export async function accountsView() {
   laden();
   const [profielen, spelers] = await Promise.all([
-    q(sb.from('profiles').select('id, email, role, kan_watchen, mag_testen').order('email'))
+    q(sb.from('profiles').select('id, email, role, kan_watchen, mag_testen, naam').order('email'))
+      .catch(() => q(sb.from('profiles').select('id, email, role, kan_watchen, mag_testen').order('email')))
       .catch(() => q(sb.from('profiles').select('id, email, role, kan_watchen').order('email')))
       .catch(() => q(sb.from('profiles').select('id, email, role').order('email'))),
     q(sb.from('players').select('id, naam, user_id').not('user_id', 'is', null)),
@@ -15,26 +16,34 @@ export async function accountsView() {
   const spelerVan = Object.fromEntries(spelers.map(s => [s.user_id, s.naam]));
   const spelerIdVan = Object.fromEntries(spelers.map(s => [s.user_id, s.id]));
   const isWatcher = p => p.role === 'watcher' || !!p.kan_watchen;
+  // De maker (Liam) mag alles; enkel hij maakt iemand trainer
+  const makers = new Set((await Promise.all(profielen.map(async p => (await isMaker(p.email)) ? p.id : null))).filter(Boolean));
+  const rolTekst = p => makers.has(p.id) ? 'Speler/maker' : p.role === 'trainer' ? 'Trainer' : spelerVan[p.id] ? 'Speler' : '<span class="zacht">geen speler gekozen</span>';
+  const naamTekst = p => p.role === 'trainer' && p.naam ? `${esc(p.naam)} <span class="zacht">(Trainer)</span>` : spelerVan[p.id] ? esc(spelerVan[p.id]) : '<span class="zacht">—</span>';
+  const trainerKnop = p => !sessie.maker || makers.has(p.id) || p.id === sessie.user.id ? '' : p.role === 'trainer'
+    ? `<button class="knop tweede klein" data-trainer-uit="${p.id}">Geen trainer meer</button>`
+    : `<button class="knop tweede klein" data-trainer="${p.id}">Maak trainer</button>`;
 
   toon(`<div class="paginakop"><div><h1>Accounts</h1>
       <p class="zacht">Iedereen die een account aanmaakte. Zet het vinkje <b>Matchwatcher</b> aan voor wie live matchen mag ingeven.
       Een speler kan ook matchwatcher zijn; een watcher zonder speler ziet geen rapporten.
-      Met <b>Testversie</b> mag een account ook de testversie (/test/) bekijken, als speler (bv. je tweede e-mailadres).</p></div>
+      Met <b>Testversie</b> mag een account ook de testversie (/test/) bekijken, als speler (bv. je tweede e-mailadres).
+      ${sessie.maker ? 'Met <b>Maak trainer</b> krijgt iemand dezelfde rechten als jij, behalve wisselen naar de andere ploeg en trainers aanduiden.' : ''}</p></div>
       <a class="knop tweede" href="#/logboek">📜 Logboek</a></div>
     <section class="kaart">
-      <table class="tabel"><thead><tr><th>E-mail</th><th>Speler</th><th>Rol</th><th>Matchwatcher</th><th>Testversie</th><th></th></tr></thead><tbody>
+      <table class="tabel"><thead><tr><th>E-mail</th><th>Naam</th><th>Rol</th><th>Matchwatcher</th><th>Testversie</th><th></th></tr></thead><tbody>
       ${profielen.map(p => `<tr>
         <td>${esc(p.email)}</td>
-        <td>${spelerVan[p.id] ? esc(spelerVan[p.id]) : '<span class="zacht">—</span>'}</td>
-        <td>${p.role === 'trainer' ? 'Trainer' : spelerVan[p.id] ? 'Speler' : '<span class="zacht">geen speler gekozen</span>'}</td>
+        <td>${naamTekst(p)}</td>
+        <td>${rolTekst(p)}</td>
         <td>${p.role === 'trainer' || p.id === sessie.user.id ? '<span class="zacht">alles</span>' : `
           <label class="schakelaar"><input type="checkbox" data-id="${p.id}" ${isWatcher(p) ? 'checked' : ''}>
           <span>${isWatcher(p) ? 'ja' : 'nee'}</span></label>`}</td>
         <td>${p.role === 'trainer' || p.id === sessie.user.id ? '<span class="zacht">altijd</span>' : `
           <label class="schakelaar"><input type="checkbox" data-test="${p.id}" ${p.mag_testen ? 'checked' : ''}>
           <span>${p.mag_testen ? 'ja' : 'nee'}</span></label>`}</td>
-        <td>${p.role === 'trainer' || p.id === sessie.user.id ? '' : `<div class="rij" style="gap:.4rem"><button class="knop tweede klein" data-ww="${p.id}">Nieuw wachtwoord</button>
-          <button class="knop gevaar klein" data-weg="${p.id}">Verwijderen</button></div>`}</td></tr>`).join('')}
+        <td><div class="rij" style="gap:.4rem">${trainerKnop(p)}${p.role === 'trainer' || p.id === sessie.user.id ? '' : `<button class="knop tweede klein" data-ww="${p.id}">Nieuw wachtwoord</button>
+          <button class="knop gevaar klein" data-weg="${p.id}">Verwijderen</button>`}</div></td></tr>`).join('')}
       </tbody></table>
     </section>`);
 
@@ -58,6 +67,29 @@ ${ww.trim()}`);
     } catch (err) {
       melding(/zet_wachtwoord|schema cache|function/i.test(err.message) ? 'Voer eerst supabase/update-9-balverlies-training.sql uit in Supabase.' : err.message, 'fout');
     }
+  });
+
+  const foutTrainer = err => melding(/zet_trainer|is_maker|schema cache|function/i.test(err.message) ? 'Voer eerst supabase/update-25-trainers.sql uit in Supabase.' : err.message, 'fout');
+  document.querySelectorAll('[data-trainer]').forEach(b => b.onclick = async () => {
+    const p = profielen.find(x => x.id === b.dataset.trainer);
+    const naam = prompt(`${p.email} wordt trainer: dezelfde rechten als jij, behalve wisselen naar de andere ploeg en trainers aanduiden.
+
+Naam van de trainer (bv. Wouter Van Put):`, p.naam || spelerVan[p.id] || '');
+    if (naam == null) return;
+    try {
+      await q(sb.rpc('zet_trainer', { gebruiker: p.id, aan: true, naam: naam.trim() }));
+      melding(`${naam.trim()} is nu trainer`);
+      accountsView();
+    } catch (err) { foutTrainer(err); }
+  });
+  document.querySelectorAll('[data-trainer-uit]').forEach(b => b.onclick = async () => {
+    const p = profielen.find(x => x.id === b.dataset.trainerUit);
+    if (!confirm(`${p.naam || p.email} is dan geen trainer meer (wel nog een gewoon account). Doorgaan?`)) return;
+    try {
+      await q(sb.rpc('zet_trainer', { gebruiker: p.id, aan: false }));
+      melding('Is geen trainer meer');
+      accountsView();
+    } catch (err) { foutTrainer(err); }
   });
 
   document.querySelectorAll('input[data-test]').forEach(v => v.onchange = async () => {

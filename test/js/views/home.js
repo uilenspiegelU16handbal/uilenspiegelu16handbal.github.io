@@ -129,7 +129,8 @@ async function trainerHome() {
   const zonderRapport = spelers.filter(s => !metRapport.has(s.id)).length;
   const zonderNummer = spelers.filter(s => s.rugnummer == null).length;
 
-  const held = await heroHtml({ groet: 'Hoi coach 👋', trainer: true });
+  const groet = sessie.maker ? 'Hoi maker 👋' : sessie.naam ? `Hoi ${voornaam(sessie.naam)} 👋` : 'Hoi coach 👋';
+  const held = await heroHtml({ groet, trainer: true });
   toon(`<div class="home">
     ${held}
     ${matchStartHtml(matchen, { trainer: true })}

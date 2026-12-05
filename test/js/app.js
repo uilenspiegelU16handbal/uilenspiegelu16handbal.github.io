@@ -34,14 +34,15 @@ import { IS_TEST } from './omgeving.js';
 import { startVertaling } from './lib/vertaal.js';
 import { isNetwerkFout, bewaardeGebruiker, bewaarProfiel, leesProfiel, toonOffline } from './offline.js';
 
-export const sessie = { user: null, rol: null, watcher: false, beidePloegen: false, testen: false };
+export const sessie = { user: null, rol: null, watcher: false, beidePloegen: false, maker: false, naam: null, testen: false };
 
-// Accounts die altijd tussen U16 en Heren 1 mogen wisselen (SHA-256 van het e-mailadres, geen adres in de code)
+// De maker (Liam): mag alles en als enige tussen U16 en Heren 1 wisselen (SHA-256 van het e-mailadres, geen adres in de code)
 const BEIDE_PLOEGEN = ['185b3fd4c6a34b6dd92bb522afe3720e9fffbe2bd198fe48266ef29a6d823a83'];
 async function emailHash(email) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode((email || '').trim().toLowerCase()));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
+export const isMaker = email => emailHash(email).then(h => BEIDE_PLOEGEN.includes(h)).catch(() => false);
 
 const mag = pad => routeMag(PLOEG, pad);
 const linkMag = ([h]) => routeMag(PLOEG, h);
@@ -50,12 +51,13 @@ const linkMag = ([h]) => routeMag(PLOEG, h);
 function wisselLink() {
   if (sessie.rol !== 'trainer') return null;
   const test = IS_TEST ? '/test/' : '/';
-  if (PLOEG.id === 'heren1') return [test, '⇄ ' + PLOEGEN.u16.kort];
+  // Andere trainers van Heren 1 (bv. Wouter) gaan niet naar U16: enkel de maker
+  if (PLOEG.id === 'heren1') return sessie.beidePloegen ? [test, '⇄ ' + PLOEGEN.u16.kort] : null;
   return sessie.beidePloegen || localStorage.getItem(PLOEGEN.heren1.opslagSleutel) ? [test + 'heren1/', '⇄ ' + PLOEGEN.heren1.kort] : null;
 }
 
 // Versie van de site (zichtbaar onderaan in "Meer"), handig om te zien of een gsm de nieuwste versie heeft
-export const VERSIE = '2026-12-05.1';
+export const VERSIE = '2026-12-05.2';
 
 document.title = (IS_TEST ? 'TEST · ' : '') + PLOEGNAAM;
 if (IS_TEST) document.body.classList.add('testversie');
@@ -279,7 +281,7 @@ async function laadRol() {
   const lees = kolommen => q(sb.from('profiles').select(kolommen).eq('id', sessie.user.id).maybeSingle());
   let p;
   try {
-    p = await lees('role, kan_watchen, mag_testen').catch(e => (isNetwerkFout(e) ? Promise.reject(e) : lees('role, kan_watchen'))).catch(e => (isNetwerkFout(e) ? Promise.reject(e) : lees('role')));
+    p = await lees('role, kan_watchen, mag_testen, naam').catch(e => (isNetwerkFout(e) ? Promise.reject(e) : lees('role, kan_watchen, mag_testen'))).catch(e => (isNetwerkFout(e) ? Promise.reject(e) : lees('role, kan_watchen'))).catch(e => (isNetwerkFout(e) ? Promise.reject(e) : lees('role')));
     bewaarProfiel(sessie.user.id, p);
   } catch (e) {
     // Zonder verbinding: de rol van de vorige keer
@@ -289,7 +291,8 @@ async function laadRol() {
   sessie.rol = p?.role === 'watcher' ? 'speler' : (p?.role || 'speler');
   sessie.watcher = p?.role === 'watcher' || !!p?.kan_watchen;
   sessie.testen = !!p?.mag_testen;
-  sessie.beidePloegen = await emailHash(sessie.user.email).then(h => BEIDE_PLOEGEN.includes(h)).catch(() => false);
+  sessie.naam = p?.naam || null;
+  sessie.beidePloegen = sessie.maker = await isMaker(sessie.user.email);
 }
 
 async function route() {
