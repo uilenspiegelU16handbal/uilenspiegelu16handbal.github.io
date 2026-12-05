@@ -1,7 +1,8 @@
 // Trainer: overzicht van accounts en wie matchwatcher is (een speler kan ook watcher zijn).
 import { sb, q } from '../supabase.js';
 import { toon, esc, laden, melding } from '../ui.js';
-import { sessie, isMaker } from '../app.js';
+import { PLOEG } from '../config.js';
+import { sessie, isMaker, naarLoginEmail, toonLogin, LOGIN_DOMEIN } from '../app.js';
 import { verwijderAccountVenster } from '../verwijder.js';
 
 export async function accountsView() {
@@ -30,19 +31,30 @@ export async function accountsView() {
       Met <b>Testversie</b> mag een account ook de testversie (/test/) bekijken, als speler (bv. je tweede e-mailadres).
       ${sessie.maker ? 'Met <b>Maak trainer</b> krijgt iemand dezelfde rechten als jij, behalve wisselen naar de andere ploeg en trainers aanduiden.' : ''}</p></div>
       <a class="knop tweede" href="#/logboek">📜 Logboek</a></div>
+    ${sessie.maker ? `<section class="kaart">
+      <h2>Trainer-account aanmaken</h2>
+      <p class="zacht">Jij maakt het account met een tijdelijk wachtwoord. Een e-mailadres is niet nodig: met een gebruikersnaam kan hij ook inloggen.
+        Bij de eerste keer inloggen moet hij zelf een nieuw wachtwoord kiezen.</p>
+      <form id="trainerForm" class="formulier">
+        <label>Naam<input name="naam" required maxlength="60" placeholder="bv. Wouter Van Put"></label>
+        <label>Gebruikersnaam (of e-mailadres)<input name="email" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="bv. wouter.vanput"></label>
+        <label>Tijdelijk wachtwoord<input name="ww" required minlength="6" value="handbal-${Math.floor(1000 + Math.random() * 9000)}"></label>
+        <button class="knop">Trainer-account aanmaken</button>
+      </form>
+    </section>` : ''}
     <section class="kaart">
       <table class="tabel"><thead><tr><th>E-mail</th><th>Naam</th><th>Rol</th><th>Matchwatcher</th><th>Testversie</th><th></th></tr></thead><tbody>
       ${profielen.map(p => `<tr>
-        <td>${esc(p.email)}</td>
+        <td>${p.email?.endsWith('@' + LOGIN_DOMEIN) ? `${esc(toonLogin(p.email))} <span class="zacht">(gebruikersnaam)</span>` : esc(p.email)}</td>
         <td>${naamTekst(p)}</td>
         <td>${rolTekst(p)}</td>
         <td>${p.role === 'trainer' || p.id === sessie.user.id ? '<span class="zacht">alles</span>' : `
           <label class="schakelaar"><input type="checkbox" data-id="${p.id}" ${isWatcher(p) ? 'checked' : ''}>
           <span>${isWatcher(p) ? 'ja' : 'nee'}</span></label>`}</td>
-        <td>${p.role === 'trainer' || p.id === sessie.user.id ? '<span class="zacht">altijd</span>' : `
+        <td>${(p.role === 'trainer' && PLOEG.id !== 'heren1') || makers.has(p.id) || p.id === sessie.user.id ? '<span class="zacht">altijd</span>' : `
           <label class="schakelaar"><input type="checkbox" data-test="${p.id}" ${p.mag_testen ? 'checked' : ''}>
           <span>${p.mag_testen ? 'ja' : 'nee'}</span></label>`}</td>
-        <td><div class="rij" style="gap:.4rem">${trainerKnop(p)}${p.role === 'trainer' || p.id === sessie.user.id ? '' : `<button class="knop tweede klein" data-ww="${p.id}">Nieuw wachtwoord</button>
+        <td><div class="rij" style="gap:.4rem">${trainerKnop(p)}${p.role === 'trainer' && sessie.maker && p.id !== sessie.user.id && !makers.has(p.id) ? `<button class="knop tweede klein" data-ww="${p.id}">Nieuw wachtwoord</button>` : ''}${p.role === 'trainer' || p.id === sessie.user.id ? '' : `<button class="knop tweede klein" data-ww="${p.id}">Nieuw wachtwoord</button>
           <button class="knop gevaar klein" data-weg="${p.id}">Verwijderen</button>`}</div></td></tr>`).join('')}
       </tbody></table>
     </section>`);
@@ -68,6 +80,38 @@ ${ww.trim()}`);
       melding(/zet_wachtwoord|schema cache|function/i.test(err.message) ? 'Voer eerst supabase/update-9-balverlies-training.sql uit in Supabase.' : err.message, 'fout');
     }
   });
+
+  const tf = document.getElementById('trainerForm');
+  // Gebruikersnaam voorstellen uit de naam (Wouter Van Put -> wouter.vanput), zolang je er zelf niets typte
+  if (tf) {
+    let zelf = false;
+    tf.email.oninput = () => { zelf = true; };
+    tf.naam.oninput = () => {
+      if (zelf) return;
+      const [voor, ...rest] = tf.naam.value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, '').trim().split(/\s+/);
+      tf.email.value = [voor, rest.join('')].filter(Boolean).join('.');
+    };
+  }
+  if (tf) tf.onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(tf), naam = f.get('naam').trim(), invoer = f.get('email').trim().toLowerCase(), ww = f.get('ww').trim();
+    if (!invoer.includes('@') && !/^[a-z0-9._-]{3,30}$/.test(invoer)) return melding('Gebruikersnaam: 3 tot 30 tekens, enkel letters, cijfers, punt, - of _ (geen spaties).', 'fout');
+    const email = naarLoginEmail(invoer);
+    const knop = tf.querySelector('button'); knop.disabled = true;
+    try {
+      await q(sb.rpc('maak_trainer_account', { email, naam, wachtwoord: ww }));
+      alert(`Klaar! ${naam} is trainer en kan inloggen met:
+
+${invoer.includes('@') ? 'E-mail' : 'Gebruikersnaam'}: ${invoer}
+Tijdelijk wachtwoord: ${ww}
+
+Bij de eerste keer inloggen kiest hij zelf een nieuw wachtwoord.`);
+      accountsView();
+    } catch (err) {
+      melding(/maak_trainer_account|is_maker|schema cache|function/i.test(err.message) ? 'Voer eerst supabase/update-25-trainers.sql en update-26-trainer-account.sql uit in Supabase.' : err.message, 'fout');
+      knop.disabled = false;
+    }
+  };
 
   const foutTrainer = err => melding(/zet_trainer|is_maker|schema cache|function/i.test(err.message) ? 'Voer eerst supabase/update-25-trainers.sql uit in Supabase.' : err.message, 'fout');
   document.querySelectorAll('[data-trainer]').forEach(b => b.onclick = async () => {
