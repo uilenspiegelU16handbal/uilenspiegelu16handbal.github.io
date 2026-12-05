@@ -32,15 +32,17 @@ import { ploegstatsView } from './views/ploegstats.js';
 import { mijnStatsView } from './views/mijnstats.js';
 import { IS_TEST } from './omgeving.js';
 import { startVertaling } from './lib/vertaal.js';
+import { isNetwerkFout, bewaardeGebruiker, bewaarProfiel, leesProfiel, toonOffline } from './offline.js';
 
-export const sessie = { user: null, rol: null, watcher: false, beidePloegen: false, testen: false };
+export const sessie = { user: null, rol: null, watcher: false, beidePloegen: false, maker: false, naam: null, testen: false };
 
-// Accounts die altijd tussen U16 en Heren 1 mogen wisselen (SHA-256 van het e-mailadres, geen adres in de code)
+// De maker (Liam): mag alles en als enige tussen U16 en Heren 1 wisselen (SHA-256 van het e-mailadres, geen adres in de code)
 const BEIDE_PLOEGEN = ['185b3fd4c6a34b6dd92bb522afe3720e9fffbe2bd198fe48266ef29a6d823a83'];
 async function emailHash(email) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode((email || '').trim().toLowerCase()));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
+export const isMaker = email => emailHash(email).then(h => BEIDE_PLOEGEN.includes(h)).catch(() => false);
 
 const mag = pad => routeMag(PLOEG, pad);
 const linkMag = ([h]) => routeMag(PLOEG, h);
@@ -49,12 +51,13 @@ const linkMag = ([h]) => routeMag(PLOEG, h);
 function wisselLink() {
   if (sessie.rol !== 'trainer') return null;
   const test = IS_TEST ? '/test/' : '/';
-  if (PLOEG.id === 'heren1') return [test, '⇄ ' + PLOEGEN.u16.kort];
+  // Andere trainers van Heren 1 (bv. Wouter) gaan niet naar U16: enkel de maker
+  if (PLOEG.id === 'heren1') return sessie.beidePloegen ? [test, '⇄ ' + PLOEGEN.u16.kort] : null;
   return sessie.beidePloegen || localStorage.getItem(PLOEGEN.heren1.opslagSleutel) ? [test + 'heren1/', '⇄ ' + PLOEGEN.heren1.kort] : null;
 }
 
 // Versie van de site (zichtbaar onderaan in "Meer"), handig om te zien of een gsm de nieuwste versie heeft
-export const VERSIE = '2026-12-03.10';
+export const VERSIE = '2026-12-05.2';
 
 document.title = (IS_TEST ? 'TEST · ' : '') + PLOEGNAAM;
 if (IS_TEST) document.body.classList.add('testversie');
@@ -276,11 +279,20 @@ async function laadRol() {
   // kan_watchen bestaat pas na update-7; zonder die kolom gewoon de rol lezen
   // mag_testen bestaat pas na update-24, kan_watchen na update-7: telkens terugvallen op minder kolommen
   const lees = kolommen => q(sb.from('profiles').select(kolommen).eq('id', sessie.user.id).maybeSingle());
-  const p = await lees('role, kan_watchen, mag_testen').catch(() => lees('role, kan_watchen')).catch(() => lees('role'));
+  let p;
+  try {
+    p = await lees('role, kan_watchen, mag_testen, naam').catch(e => (isNetwerkFout(e) ? Promise.reject(e) : lees('role, kan_watchen, mag_testen'))).catch(e => (isNetwerkFout(e) ? Promise.reject(e) : lees('role, kan_watchen'))).catch(e => (isNetwerkFout(e) ? Promise.reject(e) : lees('role')));
+    bewaarProfiel(sessie.user.id, p);
+  } catch (e) {
+    // Zonder verbinding: de rol van de vorige keer
+    if (!isNetwerkFout(e)) throw e;
+    p = leesProfiel(sessie.user.id);
+  }
   sessie.rol = p?.role === 'watcher' ? 'speler' : (p?.role || 'speler');
   sessie.watcher = p?.role === 'watcher' || !!p?.kan_watchen;
   sessie.testen = !!p?.mag_testen;
-  sessie.beidePloegen = await emailHash(sessie.user.email).then(h => BEIDE_PLOEGEN.includes(h)).catch(() => false);
+  sessie.naam = p?.naam || null;
+  sessie.beidePloegen = sessie.maker = await isMaker(sessie.user.email);
 }
 
 async function route() {
@@ -340,18 +352,20 @@ async function route() {
       case 'spelers': return await spelersView();
       default: return await homeView();
     }
-  } catch (e) { fout(e); }
+  } catch (e) { if (isNetwerkFout(e)) toonOffline(); else fout(e); }
 }
 
 async function start() {
   if (!isGeconfigureerd) return nietGeconfigureerd();
   laden();
-  const { data } = await sb.auth.getSession();
+  const { data } = await sb.auth.getSession().catch(() => ({ data: {} }));
   sessie.user = data.session?.user || null;
+  // Zonder verbinding kan een verlopen sessie niet ververst worden: dan verder met de bewaarde gebruiker
+  if (!sessie.user && !navigator.onLine) sessie.user = bewaardeGebruiker();
   // Bestaat het account nog? (bv. verwijderd terwijl de gsm nog ingelogd was) Zo niet: netjes uitloggen.
   // Enkel bij een duidelijk "bestaat niet", niet bij geen verbinding.
   if (sessie.user) {
-    const { error } = await sb.auth.getUser();
+    const { error } = navigator.onLine ? await sb.auth.getUser().catch(() => ({})) : {};
     if (error && /does not exist|user_not_found|not found|session_not_found/i.test(`${error.code} ${error.message}`)) {
       await sb.auth.signOut().catch(() => {});
       localStorage.removeItem('appInstallatieGelogd');
