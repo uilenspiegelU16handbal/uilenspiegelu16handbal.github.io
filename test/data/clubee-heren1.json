@@ -1740,6 +1740,174 @@
      "rood": 0
     }
    ]
+  },
+  {
+   "clubee_id": 2849489,
+   "datum": "2026-12-03",
+   "thuis": "Schoten D1 M VHV (Senior M)",
+   "uit": "Uilenspiegel D1 M VHV 1 (Senior M)",
+   "score_thuis": 27,
+   "score_uit": 19,
+   "ploeg": "Uilenspiegel D1 M VHV 1",
+   "competitie": "Liga",
+   "spelers": [
+    {
+     "nr": 1,
+     "initialen": "C V B",
+     "gespeeld": 1,
+     "goals": 0,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 8,
+     "initialen": "E B",
+     "gespeeld": 1,
+     "goals": 0,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 9,
+     "initialen": "E D",
+     "gespeeld": 1,
+     "goals": 1,
+     "zeven_m": 0,
+     "zeven_m_mis": 1,
+     "geel": 0,
+     "twee_min": 2,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 13,
+     "initialen": "I K",
+     "gespeeld": 1,
+     "goals": 2,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 15,
+     "initialen": "N M",
+     "gespeeld": 1,
+     "goals": 5,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 17,
+     "initialen": "T V O",
+     "gespeeld": 1,
+     "goals": 0,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 23,
+     "initialen": "T B",
+     "gespeeld": 1,
+     "goals": 1,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 24,
+     "initialen": "S V D V",
+     "gespeeld": 1,
+     "goals": 1,
+     "zeven_m": 0,
+     "zeven_m_mis": 1,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 28,
+     "initialen": "T B",
+     "gespeeld": 1,
+     "goals": 5,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 29,
+     "initialen": "C G",
+     "gespeeld": 1,
+     "goals": 0,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 71,
+     "initialen": "L M",
+     "gespeeld": 1,
+     "goals": 1,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 1,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 77,
+     "initialen": "L L",
+     "gespeeld": 1,
+     "goals": 3,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    },
+    {
+     "nr": 85,
+     "initialen": "L M T M D C",
+     "gespeeld": 1,
+     "goals": 0,
+     "zeven_m": 0,
+     "zeven_m_mis": 0,
+     "geel": 0,
+     "twee_min": 0,
+     "blauw": 0,
+     "rood": 0
+    }
+   ]
   }
  ],
  "kalender": [
@@ -1855,11 +2023,11 @@
    "clubee_id": 2849489,
    "datum": "2026-12-03",
    "uur": "21:00",
-   "status": "gepland",
+   "status": "gespeeld",
    "thuis": "Schoten D1 M VHV (Senior M)",
    "uit": "Uilenspiegel D1 M VHV 1 (Senior M)",
-   "score_thuis": null,
-   "score_uit": null,
+   "score_thuis": 27,
+   "score_uit": 19,
    "ploeg": "Uilenspiegel D1 M VHV 1",
    "competitie": "Liga"
   },
@@ -2042,13 +2210,13 @@
     {
      "plaats": 3,
      "ploeg": "Uilenspiegel D1 M VHV 1 (Senior M)",
-     "gespeeld": 9,
+     "gespeeld": 10,
      "gewonnen": 6,
      "gelijk": 1,
-     "verloren": 2,
-     "voor": 243,
-     "tegen": 213,
-     "saldo": 30,
+     "verloren": 3,
+     "voor": 262,
+     "tegen": 240,
+     "saldo": 22,
      "punten": 13,
      "eigen": true
     },
@@ -2106,6 +2274,19 @@
     },
     {
      "plaats": 8,
+     "ploeg": "Schoten D1 M VHV (Senior M)",
+     "gespeeld": 10,
+     "gewonnen": 4,
+     "gelijk": 0,
+     "verloren": 6,
+     "voor": 262,
+     "tegen": 258,
+     "saldo": 4,
+     "punten": 8,
+     "eigen": false
+    },
+    {
+     "plaats": 9,
      "ploeg": "Besox Izegem D1 M VHV (Senior M)",
      "gespeeld": 10,
      "gewonnen": 4,
@@ -2115,19 +2296,6 @@
      "tegen": 290,
      "saldo": 0,
      "punten": 8,
-     "eigen": false
-    },
-    {
-     "plaats": 9,
-     "ploeg": "Schoten D1 M VHV (Senior M)",
-     "gespeeld": 9,
-     "gewonnen": 3,
-     "gelijk": 0,
-     "verloren": 6,
-     "voor": 235,
-     "tegen": 239,
-     "saldo": -4,
-     "punten": 6,
      "eigen": false
     },
     {
@@ -2173,5 +2341,5 @@
    "url": "https://www.clubee.com/handballbelgium/standings-371073v4/leagues/18707/seasons/220"
   }
  ],
- "bijgewerkt": "2026-12-03T06:46:56.185Z"
+ "bijgewerkt": "2026-12-04T14:35:49.429Z"
 }
