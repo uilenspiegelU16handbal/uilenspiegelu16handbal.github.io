@@ -30,6 +30,16 @@ export async function accountsView() {
       Met <b>Testversie</b> mag een account ook de testversie (/test/) bekijken, als speler (bv. je tweede e-mailadres).
       ${sessie.maker ? 'Met <b>Maak trainer</b> krijgt iemand dezelfde rechten als jij, behalve wisselen naar de andere ploeg en trainers aanduiden.' : ''}</p></div>
       <a class="knop tweede" href="#/logboek">📜 Logboek</a></div>
+    ${sessie.maker ? `<section class="kaart">
+      <h2>Trainer-account aanmaken</h2>
+      <p class="zacht">Jij maakt het account; de trainer moet daarna enkel inloggen met dit e-mailadres en wachtwoord.</p>
+      <form id="trainerForm" class="formulier">
+        <label>Naam<input name="naam" required maxlength="60" placeholder="bv. Wouter Van Put"></label>
+        <label>E-mailadres<input type="email" name="email" required autocomplete="off"></label>
+        <label>Wachtwoord<input name="ww" required minlength="6" value="handbal-${Math.floor(1000 + Math.random() * 9000)}"></label>
+        <button class="knop">Trainer-account aanmaken</button>
+      </form>
+    </section>` : ''}
     <section class="kaart">
       <table class="tabel"><thead><tr><th>E-mail</th><th>Naam</th><th>Rol</th><th>Matchwatcher</th><th>Testversie</th><th></th></tr></thead><tbody>
       ${profielen.map(p => `<tr>
@@ -42,7 +52,7 @@ export async function accountsView() {
         <td>${p.role === 'trainer' || p.id === sessie.user.id ? '<span class="zacht">altijd</span>' : `
           <label class="schakelaar"><input type="checkbox" data-test="${p.id}" ${p.mag_testen ? 'checked' : ''}>
           <span>${p.mag_testen ? 'ja' : 'nee'}</span></label>`}</td>
-        <td><div class="rij" style="gap:.4rem">${trainerKnop(p)}${p.role === 'trainer' || p.id === sessie.user.id ? '' : `<button class="knop tweede klein" data-ww="${p.id}">Nieuw wachtwoord</button>
+        <td><div class="rij" style="gap:.4rem">${trainerKnop(p)}${p.role === 'trainer' && sessie.maker && p.id !== sessie.user.id && !makers.has(p.id) ? `<button class="knop tweede klein" data-ww="${p.id}">Nieuw wachtwoord</button>` : ''}${p.role === 'trainer' || p.id === sessie.user.id ? '' : `<button class="knop tweede klein" data-ww="${p.id}">Nieuw wachtwoord</button>
           <button class="knop gevaar klein" data-weg="${p.id}">Verwijderen</button>`}</div></td></tr>`).join('')}
       </tbody></table>
     </section>`);
@@ -68,6 +78,26 @@ ${ww.trim()}`);
       melding(/zet_wachtwoord|schema cache|function/i.test(err.message) ? 'Voer eerst supabase/update-9-balverlies-training.sql uit in Supabase.' : err.message, 'fout');
     }
   });
+
+  const tf = document.getElementById('trainerForm');
+  if (tf) tf.onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(tf), naam = f.get('naam').trim(), email = f.get('email').trim().toLowerCase(), ww = f.get('ww').trim();
+    const knop = tf.querySelector('button'); knop.disabled = true;
+    try {
+      await q(sb.rpc('maak_trainer_account', { email, naam, wachtwoord: ww }));
+      alert(`Klaar! ${naam} is trainer en kan inloggen met:
+
+E-mail: ${email}
+Wachtwoord: ${ww}
+
+Het wachtwoord kan later gewijzigd worden via "Wachtwoord vergeten".`);
+      accountsView();
+    } catch (err) {
+      melding(/maak_trainer_account|is_maker|schema cache|function/i.test(err.message) ? 'Voer eerst supabase/update-25-trainers.sql en update-26-trainer-account.sql uit in Supabase.' : err.message, 'fout');
+      knop.disabled = false;
+    }
+  };
 
   const foutTrainer = err => melding(/zet_trainer|is_maker|schema cache|function/i.test(err.message) ? 'Voer eerst supabase/update-25-trainers.sql uit in Supabase.' : err.message, 'fout');
   document.querySelectorAll('[data-trainer]').forEach(b => b.onclick = async () => {
