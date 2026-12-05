@@ -34,7 +34,7 @@ import { IS_TEST } from './omgeving.js';
 import { startVertaling } from './lib/vertaal.js';
 import { isNetwerkFout, bewaardeGebruiker, bewaarProfiel, leesProfiel, toonOffline } from './offline.js';
 
-export const sessie = { user: null, rol: null, watcher: false, beidePloegen: false, maker: false, naam: null, testen: false };
+export const sessie = { user: null, rol: null, watcher: false, beidePloegen: false, maker: false, naam: null, testen: false, moetWw: false };
 
 // De maker (Liam): mag alles en als enige tussen U16 en Heren 1 wisselen (SHA-256 van het e-mailadres, geen adres in de code)
 const BEIDE_PLOEGEN = ['185b3fd4c6a34b6dd92bb522afe3720e9fffbe2bd198fe48266ef29a6d823a83'];
@@ -42,6 +42,10 @@ async function emailHash(email) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode((email || '').trim().toLowerCase()));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
+// Account zonder e-mail (bv. een trainer): inloggen met een gebruikersnaam, intern <naam>@LOGIN_DOMEIN (er wordt nooit naar gemaild)
+export const LOGIN_DOMEIN = 'login.uilenspiegel.invalid';
+export const naarLoginEmail = s => { const t = String(s || '').trim().toLowerCase(); return t.includes('@') ? t : `${t}@${LOGIN_DOMEIN}`; };
+export const toonLogin = email => String(email || '').endsWith('@' + LOGIN_DOMEIN) ? String(email).slice(0, -LOGIN_DOMEIN.length - 1) : email;
 export const isMaker = email => emailHash(email).then(h => BEIDE_PLOEGEN.includes(h)).catch(() => false);
 
 const mag = pad => routeMag(PLOEG, pad);
@@ -57,7 +61,7 @@ function wisselLink() {
 }
 
 // Versie van de site (zichtbaar onderaan in "Meer"), handig om te zien of een gsm de nieuwste versie heeft
-export const VERSIE = '2026-12-05.3';
+export const VERSIE = '2026-12-05.4';
 
 document.title = (IS_TEST ? 'TEST · ' : '') + PLOEGNAAM;
 if (IS_TEST) document.body.classList.add('testversie');
@@ -146,7 +150,8 @@ function loginView(modus = 'login') {
       ? 'Maak een account aan met je e-mailadres. Daarna kies je wie je bent.'
       : heeftFunctie(PLOEG, 'rapporten') ? 'Log in om je rapporten en goals te bekijken.' : 'Log in om de stats en uitslagen van de ploeg te bekijken.'}</p>
     <form id="loginForm" class="formulier">
-      <label>E-mailadres<input type="email" name="email" required autocomplete="email"></label>
+      ${reg ? '<label>E-mailadres<input type="email" name="email" required autocomplete="email"></label>'
+        : '<label>E-mailadres of gebruikersnaam<input type="text" name="email" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>'}
       <label>Wachtwoord<input type="password" name="wachtwoord" required minlength="6"
         autocomplete="${reg ? 'new-password' : 'current-password'}"></label>
       <button class="knop" type="submit">${reg ? 'Account aanmaken' : 'Inloggen'}</button>
@@ -162,7 +167,7 @@ function loginView(modus = 'login') {
   document.getElementById('loginForm').onsubmit = async e => {
     e.preventDefault();
     const f = new FormData(e.target);
-    const email = f.get('email').trim(), password = f.get('wachtwoord');
+    const email = reg ? f.get('email').trim() : naarLoginEmail(f.get('email')), password = f.get('wachtwoord');
     const knop = e.target.querySelector('button'); knop.disabled = true;
     try {
       if (reg) {
@@ -220,9 +225,12 @@ function vergetenView() {
 }
 
 // Stap 2: via de link uit de mail terug op de site: nieuw wachtwoord kiezen
+// Ook bij de eerste keer inloggen met een tijdelijk wachtwoord (account aangemaakt door de maker)
 function nieuwWachtwoordView() {
+  const eerste = sessie.moetWw && !window.__herstel;
   toon(`<section class="kaart smal login"><img class="login-logo" src="img/logo.png" alt="Logo">
-    <h2>Nieuw wachtwoord</h2>
+    <h2>${eerste ? 'Kies je eigen wachtwoord' : 'Nieuw wachtwoord'}</h2>
+    ${eerste ? '<p class="zacht">Je logde in met een tijdelijk wachtwoord. Kies nu je eigen wachtwoord (minstens 6 tekens).</p>' : ''}
     <form id="nieuwWwForm" class="formulier">
       <label>Nieuw wachtwoord<input type="password" name="ww" required minlength="6" autocomplete="new-password"></label>
       <label>Nog eens<input type="password" name="ww2" required minlength="6" autocomplete="new-password"></label>
@@ -236,6 +244,11 @@ function nieuwWachtwoordView() {
     const knop = e.target.querySelector('button'); knop.disabled = true;
     const { error } = await sb.auth.updateUser({ password: f.get('ww') });
     if (error) { melding(vertaalFout(error.message), 'fout'); knop.disabled = false; return; }
+    if (sessie.moetWw) {
+      await q(sb.rpc('ww_gewijzigd')).catch(() => {});
+      sessie.moetWw = false;
+      bewaarProfiel(sessie.user.id, { ...(leesProfiel(sessie.user.id) || {}), moet_ww_wijzigen: false });
+    }
     window.__herstel = false;
     melding('Je wachtwoord is gewijzigd.');
     history.replaceState(null, '', location.pathname + '#/');
@@ -281,7 +294,7 @@ async function laadRol() {
   const lees = kolommen => q(sb.from('profiles').select(kolommen).eq('id', sessie.user.id).maybeSingle());
   let p;
   try {
-    p = await lees('role, kan_watchen, mag_testen, naam').catch(e => (isNetwerkFout(e) ? Promise.reject(e) : lees('role, kan_watchen, mag_testen'))).catch(e => (isNetwerkFout(e) ? Promise.reject(e) : lees('role, kan_watchen'))).catch(e => (isNetwerkFout(e) ? Promise.reject(e) : lees('role')));
+    p = await lees('role, kan_watchen, mag_testen, naam, moet_ww_wijzigen').catch(e => (isNetwerkFout(e) ? Promise.reject(e) : lees('role, kan_watchen, mag_testen, naam'))).catch(e => (isNetwerkFout(e) ? Promise.reject(e) : lees('role, kan_watchen, mag_testen'))).catch(e => (isNetwerkFout(e) ? Promise.reject(e) : lees('role, kan_watchen'))).catch(e => (isNetwerkFout(e) ? Promise.reject(e) : lees('role')));
     bewaarProfiel(sessie.user.id, p);
   } catch (e) {
     // Zonder verbinding: de rol van de vorige keer
@@ -292,13 +305,14 @@ async function laadRol() {
   sessie.watcher = p?.role === 'watcher' || !!p?.kan_watchen;
   sessie.testen = !!p?.mag_testen;
   sessie.naam = p?.naam || null;
+  sessie.moetWw = !!p?.moet_ww_wijzigen;
   sessie.beidePloegen = sessie.maker = await isMaker(sessie.user.email);
 }
 
 async function route() {
   if (!isGeconfigureerd) return nietGeconfigureerd();
   if (!sessie.user) return loginView();
-  if (window.__herstel) return nieuwWachtwoordView();   // via de link uit de wachtwoord-mail
+  if (window.__herstel || sessie.moetWw) return nieuwWachtwoordView();   // link uit de wachtwoord-mail, of eerste keer met tijdelijk wachtwoord
   markeerActief();
   const [, pad, a, b] = location.hash.split('/');
   try {

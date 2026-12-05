@@ -1,7 +1,7 @@
 // Trainer: overzicht van accounts en wie matchwatcher is (een speler kan ook watcher zijn).
 import { sb, q } from '../supabase.js';
 import { toon, esc, laden, melding } from '../ui.js';
-import { sessie, isMaker } from '../app.js';
+import { sessie, isMaker, naarLoginEmail, toonLogin, LOGIN_DOMEIN } from '../app.js';
 import { verwijderAccountVenster } from '../verwijder.js';
 
 export async function accountsView() {
@@ -32,18 +32,19 @@ export async function accountsView() {
       <a class="knop tweede" href="#/logboek">📜 Logboek</a></div>
     ${sessie.maker ? `<section class="kaart">
       <h2>Trainer-account aanmaken</h2>
-      <p class="zacht">Jij maakt het account; de trainer moet daarna enkel inloggen met dit e-mailadres en wachtwoord.</p>
+      <p class="zacht">Jij maakt het account met een tijdelijk wachtwoord. Een e-mailadres is niet nodig: met een gebruikersnaam kan hij ook inloggen.
+        Bij de eerste keer inloggen moet hij zelf een nieuw wachtwoord kiezen.</p>
       <form id="trainerForm" class="formulier">
         <label>Naam<input name="naam" required maxlength="60" placeholder="bv. Wouter Van Put"></label>
-        <label>E-mailadres<input type="email" name="email" required autocomplete="off"></label>
-        <label>Wachtwoord<input name="ww" required minlength="6" value="handbal-${Math.floor(1000 + Math.random() * 9000)}"></label>
+        <label>Gebruikersnaam (of e-mailadres)<input name="email" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="bv. wouter.vanput"></label>
+        <label>Tijdelijk wachtwoord<input name="ww" required minlength="6" value="handbal-${Math.floor(1000 + Math.random() * 9000)}"></label>
         <button class="knop">Trainer-account aanmaken</button>
       </form>
     </section>` : ''}
     <section class="kaart">
       <table class="tabel"><thead><tr><th>E-mail</th><th>Naam</th><th>Rol</th><th>Matchwatcher</th><th>Testversie</th><th></th></tr></thead><tbody>
       ${profielen.map(p => `<tr>
-        <td>${esc(p.email)}</td>
+        <td>${p.email?.endsWith('@' + LOGIN_DOMEIN) ? `${esc(toonLogin(p.email))} <span class="zacht">(gebruikersnaam)</span>` : esc(p.email)}</td>
         <td>${naamTekst(p)}</td>
         <td>${rolTekst(p)}</td>
         <td>${p.role === 'trainer' || p.id === sessie.user.id ? '<span class="zacht">alles</span>' : `
@@ -80,18 +81,30 @@ ${ww.trim()}`);
   });
 
   const tf = document.getElementById('trainerForm');
+  // Gebruikersnaam voorstellen uit de naam (Wouter Van Put -> wouter.vanput), zolang je er zelf niets typte
+  if (tf) {
+    let zelf = false;
+    tf.email.oninput = () => { zelf = true; };
+    tf.naam.oninput = () => {
+      if (zelf) return;
+      const [voor, ...rest] = tf.naam.value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, '').trim().split(/\s+/);
+      tf.email.value = [voor, rest.join('')].filter(Boolean).join('.');
+    };
+  }
   if (tf) tf.onsubmit = async e => {
     e.preventDefault();
-    const f = new FormData(tf), naam = f.get('naam').trim(), email = f.get('email').trim().toLowerCase(), ww = f.get('ww').trim();
+    const f = new FormData(tf), naam = f.get('naam').trim(), invoer = f.get('email').trim().toLowerCase(), ww = f.get('ww').trim();
+    if (!invoer.includes('@') && !/^[a-z0-9._-]{3,30}$/.test(invoer)) return melding('Gebruikersnaam: 3 tot 30 tekens, enkel letters, cijfers, punt, - of _ (geen spaties).', 'fout');
+    const email = naarLoginEmail(invoer);
     const knop = tf.querySelector('button'); knop.disabled = true;
     try {
       await q(sb.rpc('maak_trainer_account', { email, naam, wachtwoord: ww }));
       alert(`Klaar! ${naam} is trainer en kan inloggen met:
 
-E-mail: ${email}
-Wachtwoord: ${ww}
+${invoer.includes('@') ? 'E-mail' : 'Gebruikersnaam'}: ${invoer}
+Tijdelijk wachtwoord: ${ww}
 
-Het wachtwoord kan later gewijzigd worden via "Wachtwoord vergeten".`);
+Bij de eerste keer inloggen kiest hij zelf een nieuw wachtwoord.`);
       accountsView();
     } catch (err) {
       melding(/maak_trainer_account|is_maker|schema cache|function/i.test(err.message) ? 'Voer eerst supabase/update-25-trainers.sql en update-26-trainer-account.sql uit in Supabase.' : err.message, 'fout');
