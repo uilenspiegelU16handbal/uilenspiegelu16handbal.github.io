@@ -986,3 +986,21 @@ $$;
 revoke all on function public.zet_wachtwoord(uuid, text) from public, anon;
 grant execute on function public.zet_wachtwoord(uuid, text) to authenticated;
 notify pgrst, 'reload schema';
+
+-- Eigen wachtwoord kiezen na een tijdelijk wachtwoord (enkel als de vlag aanstaat, enkel voor jezelf)
+create or replace function public.kies_mijn_wachtwoord(wachtwoord text)
+returns void language plpgsql security definer set search_path = public, auth, extensions as $$
+begin
+  if auth.uid() is null then raise exception 'Niet ingelogd.'; end if;
+  if not exists (select 1 from public.profiles where id = auth.uid() and moet_ww_wijzigen) then
+    raise exception 'Je wachtwoord werd al gewijzigd.';
+  end if;
+  if length(coalesce(wachtwoord, '')) < 6 then raise exception 'Het wachtwoord moet minstens 6 tekens lang zijn.'; end if;
+  update auth.users set encrypted_password = extensions.crypt(wachtwoord, extensions.gen_salt('bf')), updated_at = now()
+   where id = auth.uid();
+  update public.profiles set moet_ww_wijzigen = false where id = auth.uid();
+end;
+$$;
+revoke all on function public.kies_mijn_wachtwoord(text) from public, anon;
+grant execute on function public.kies_mijn_wachtwoord(text) to authenticated;
+
