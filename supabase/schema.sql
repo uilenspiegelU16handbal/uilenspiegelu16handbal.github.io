@@ -913,6 +913,18 @@ grant execute on function public.zet_trainer(uuid, boolean, text) to authenticat
 notify pgrst, 'reload schema';
 
 
+
+-- Moet bij de volgende keer inloggen een eigen wachtwoord kiezen?
+alter table public.profiles add column if not exists moet_ww_wijzigen boolean not null default false;
+
+-- Na het kiezen van een eigen wachtwoord: vlag uit (enkel voor jezelf)
+create or replace function public.ww_gewijzigd()
+returns void language sql security definer set search_path = public as $$
+  update public.profiles set moet_ww_wijzigen = false where id = auth.uid();
+$$;
+revoke all on function public.ww_gewijzigd() from public, anon;
+grant execute on function public.ww_gewijzigd() to authenticated;
+
 create or replace function public.maak_trainer_account(email text, naam text, wachtwoord text)
 returns uuid language plpgsql security definer set search_path = public, auth, extensions as $$
 declare
@@ -946,8 +958,8 @@ begin
      where id = nieuw;
   end if;
 
-  insert into public.profiles (id, email, role, naam) values (nieuw, adres, 'trainer', schoon)
-  on conflict (id) do update set role = 'trainer', naam = excluded.naam;
+  insert into public.profiles (id, email, role, naam, moet_ww_wijzigen) values (nieuw, adres, 'trainer', schoon, true)
+  on conflict (id) do update set role = 'trainer', naam = excluded.naam, moet_ww_wijzigen = true;
   return nieuw;
 end;
 $$;
@@ -967,6 +979,8 @@ begin
   update auth.users set encrypted_password = extensions.crypt(wachtwoord, extensions.gen_salt('bf')), updated_at = now()
    where id = gebruiker;
   if not found then raise exception 'Account niet gevonden.'; end if;
+  -- Tijdelijk wachtwoord voor een trainer: bij de volgende keer inloggen zelf een nieuw kiezen
+  update public.profiles set moet_ww_wijzigen = true where id = gebruiker and role = 'trainer';
 end;
 $$;
 revoke all on function public.zet_wachtwoord(uuid, text) from public, anon;
