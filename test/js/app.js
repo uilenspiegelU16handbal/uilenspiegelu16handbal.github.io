@@ -61,7 +61,7 @@ function wisselLink() {
 }
 
 // Versie van de site (zichtbaar onderaan in "Meer"), handig om te zien of een gsm de nieuwste versie heeft
-export const VERSIE = '2026-12-05.4';
+export const VERSIE = '2026-12-05.5';
 
 document.title = (IS_TEST ? 'TEST · ' : '') + PLOEGNAAM;
 if (IS_TEST) document.body.classList.add('testversie');
@@ -317,9 +317,11 @@ async function route() {
   const [, pad, a, b] = location.hash.split('/');
   try {
     // Testversie: enkel voor trainers en voor accounts met het vinkje "Testversie" (bij Accounts)
-    if (IS_TEST && sessie.rol !== 'trainer' && !sessie.testen) {
+    // Heren 1: ook trainers (bv. Wouter) enkel met het vinkje; de maker altijd
+    const trainerTest = sessie.rol === 'trainer' && PLOEG.id !== 'heren1';
+    if (IS_TEST && !sessie.maker && !trainerTest && !sessie.testen) {
       return toon(`<section class="kaart smal leeg"><h2>Testversie</h2>
-        <p>Deze testversie is enkel voor trainers. Gebruik de gewone app:</p>
+        <p>Deze testversie is niet voor jou bedoeld. Gebruik de gewone app:</p>
         <p><a class="knop" href="${PLOEG.id === 'heren1' ? '/heren1/' : '/'}">Naar de app</a></p></section>`);
     }
     if (pad === 'app') return installeerView();

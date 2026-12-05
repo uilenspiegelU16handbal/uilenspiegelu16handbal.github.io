@@ -1,6 +1,7 @@
 // Trainer: overzicht van accounts en wie matchwatcher is (een speler kan ook watcher zijn).
 import { sb, q } from '../supabase.js';
 import { toon, esc, laden, melding } from '../ui.js';
+import { PLOEG } from '../config.js';
 import { sessie, isMaker, naarLoginEmail, toonLogin, LOGIN_DOMEIN } from '../app.js';
 import { verwijderAccountVenster } from '../verwijder.js';
 
@@ -50,7 +51,7 @@ export async function accountsView() {
         <td>${p.role === 'trainer' || p.id === sessie.user.id ? '<span class="zacht">alles</span>' : `
           <label class="schakelaar"><input type="checkbox" data-id="${p.id}" ${isWatcher(p) ? 'checked' : ''}>
           <span>${isWatcher(p) ? 'ja' : 'nee'}</span></label>`}</td>
-        <td>${p.role === 'trainer' || p.id === sessie.user.id ? '<span class="zacht">altijd</span>' : `
+        <td>${(p.role === 'trainer' && PLOEG.id !== 'heren1') || makers.has(p.id) || p.id === sessie.user.id ? '<span class="zacht">altijd</span>' : `
           <label class="schakelaar"><input type="checkbox" data-test="${p.id}" ${p.mag_testen ? 'checked' : ''}>
           <span>${p.mag_testen ? 'ja' : 'nee'}</span></label>`}</td>
         <td><div class="rij" style="gap:.4rem">${trainerKnop(p)}${p.role === 'trainer' && sessie.maker && p.id !== sessie.user.id && !makers.has(p.id) ? `<button class="knop tweede klein" data-ww="${p.id}">Nieuw wachtwoord</button>` : ''}${p.role === 'trainer' || p.id === sessie.user.id ? '' : `<button class="knop tweede klein" data-ww="${p.id}">Nieuw wachtwoord</button>
