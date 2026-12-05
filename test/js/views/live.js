@@ -4,6 +4,7 @@ import { toon, esc, laden, melding, bijVerlaten, naamNV } from '../ui.js';
 import { PLOEGNAAM, PLOEG } from '../config.js';
 import { heeftFunctie } from '../lib/ploeg.js';
 import { isDoelman } from '../lib/badges.js';
+import { isNetwerkFout, bewaarMatch, leesMatch, bewaarSpelers, leesSpelers, selectieTeSturen, zetSelectieTeSturen, zetKlokTeSturen, stuurOpenstaande } from '../offline.js';
 import {
   VELDPOSITIES, RESULTATEN, positieNaam, scoreUitEvents, actieveStraffen, formatKlok,
   klokSeconden, startKlok, pauzeerKlok, volgendeHelft, huidigeKeeper, zetKlok, eindeHelft, helftVoorbij, wisselSelectie, spelersVoorMatch, MAX_SELECTIE,
@@ -15,11 +16,22 @@ const ZONE_PIJL = ['↖', '↑', '↗', '←', '•', '→', '↙', '↓', '↘'
 
 export async function liveView(matchId) {
   laden();
-  const [match, spelers] = await Promise.all([
-    q(sb.from('matches').select('*').eq('id', matchId).maybeSingle()),
-    q(sb.from('players').select('id, naam, rugnummer, positie').order('rugnummer', { nullsFirst: false }).order('naam')),
-  ]);
+  // Met verbinding: van de server (en bewaren op het toestel); zonder: de bewaarde kopie
+  let match, spelers;
+  try {
+    [match, spelers] = await Promise.all([
+      q(sb.from('matches').select('*').eq('id', matchId).maybeSingle()),
+      q(sb.from('players').select('id, naam, rugnummer, positie').order('rugnummer', { nullsFirst: false }).order('naam')),
+    ]);
+    bewaarMatch(match); bewaarSpelers(spelers);
+  } catch (e) {
+    if (!isNetwerkFout(e)) throw e;
+    match = leesMatch(matchId); spelers = leesSpelers();
+    if (!match || !spelers) throw e;
+  }
   if (!match) throw new Error('Deze wedstrijd bestaat niet (meer).');
+  // Selectie die nog niet verstuurd kon worden, gaat voor
+  if (selectieTeSturen(matchId)) match.selectie = selectieTeSturen(matchId);
   try { await haalVanServer(matchId); } catch (err) {
     if (/match_events|schema cache/i.test(err.message)) throw new Error('Voer eerst supabase/update-5-live.sql uit in Supabase.');
     // geen verbinding: verder met de lokale kopie
@@ -36,7 +48,8 @@ export async function liveView(matchId) {
   const deelKlok = () => {
     klok = { ...klok, bijgewerkt: Date.now() };
     bewaarKlok(matchId, klok);
-    sb.rpc('zet_klok', { wedstrijd: matchId, klok }).then(() => {}, () => {});
+    zetKlokTeSturen(matchId, true);
+    sb.rpc('zet_klok', { wedstrijd: matchId, klok }).then(({ error }) => { if (!error) zetKlokTeSturen(matchId, false); }, () => {});
   };
   let events = lokaleEvents(matchId);
   // Heren 1: keeper in doel + "Keeper pakt"
@@ -185,6 +198,7 @@ export async function liveView(matchId) {
 
   async function stuur() {
     try { await synchroniseer(matchId); } catch { /* geen verbinding: later opnieuw */ }
+    await stuurOpenstaande(matchId, klok).catch(() => {});
     const w = wachtend(matchId);
     document.getElementById('sync').textContent = w ? `⏳ ${w} actie(s) wachten op verbinding…` : '✓ Alles opgeslagen';
   }
@@ -336,12 +350,23 @@ export async function liveView(matchId) {
       document.getElementById('selOpslaan').onclick = async () => {
         try {
           await q(sb.rpc('zet_selectie', { wedstrijd: matchId, spelers: keuze }));
-          selectie = keuze;
+          selectie = keuze; match.selectie = keuze; bewaarMatch(match);
           if (keeper && !doelmannen().some(d => d.id === keeper)) { keeper = null; localStorage.removeItem(KEEPER_SLEUTEL); }
           sluit(); tekenKeeper();
           melding('Selectie opgeslagen');
           daarna?.();
         } catch (err) {
+          if (isNetwerkFout(err)) {
+            // Geen verbinding: op dit toestel bewaren en later doorsturen
+            zetSelectieTeSturen(matchId, keuze);
+            match.selectie = keuze; bewaarMatch(match);
+            selectie = keuze;
+            if (keeper && !doelmannen().some(d => d.id === keeper)) { keeper = null; localStorage.removeItem(KEEPER_SLEUTEL); }
+            sluit(); tekenKeeper();
+            melding('Selectie bewaard op dit toestel; wordt doorgestuurd zodra er verbinding is');
+            daarna?.();
+            return;
+          }
           melding(/zet_selectie|schema cache/i.test(err.message) ? 'Voer eerst supabase/update-23-selectie.sql uit in Supabase.' : err.message, 'fout');
         }
       };
