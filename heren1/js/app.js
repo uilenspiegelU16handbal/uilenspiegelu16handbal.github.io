@@ -61,7 +61,7 @@ function wisselLink() {
 }
 
 // Versie van de site (zichtbaar onderaan in "Meer"), handig om te zien of een gsm de nieuwste versie heeft
-export const VERSIE = '2026-12-05.5';
+export const VERSIE = '2026-12-05.6';
 
 document.title = (IS_TEST ? 'TEST · ' : '') + PLOEGNAAM;
 if (IS_TEST) document.body.classList.add('testversie');
@@ -256,6 +256,49 @@ function nieuwWachtwoordView() {
   };
 }
 
+// Popup (eenmalig): wie inlogde met een tijdelijk wachtwoord kiest zijn eigen wachtwoord. Kan niet weggeklikt worden.
+function eigenWachtwoordPopup() {
+  if (document.getElementById('eigenWw')) return;
+  const v = document.createElement('dialog');
+  v.id = 'eigenWw'; v.className = 'venster';
+  v.innerHTML = `<form class="formulier">
+    <h2 style="color:var(--tekst)">🔑 Kies je eigen wachtwoord</h2>
+    <p class="zacht">Je logde in met een tijdelijk wachtwoord. Kies nu je eigen wachtwoord (minstens 6 tekens). Dit moet maar één keer.</p>
+    <label>Nieuw wachtwoord<input type="password" name="ww" required minlength="6" autocomplete="new-password"></label>
+    <label>Nog eens<input type="password" name="ww2" required minlength="6" autocomplete="new-password"></label>
+    <p class="fout-tekst" id="eigenWwFout" hidden style="color:var(--fout);margin:0"></p>
+    <button class="knop">Opslaan</button>
+  </form>`;
+  document.body.appendChild(v);
+  v.addEventListener('cancel', e => e.preventDefault());   // Esc sluit hem niet
+  const fout = t => { const p = v.querySelector('#eigenWwFout'); p.textContent = t; p.hidden = !t; };
+  v.querySelector('form').onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target), ww = f.get('ww');
+    if (ww !== f.get('ww2')) return fout('De twee wachtwoorden zijn niet gelijk.');
+    const knop = e.target.querySelector('button'); knop.disabled = true; fout('');
+    try {
+      try {
+        await q(sb.rpc('kies_mijn_wachtwoord', { wachtwoord: ww }));
+      } catch (err) {
+        // Functie nog niet in Supabase (update-27)? Dan via de gewone weg
+        if (!/kies_mijn_wachtwoord|schema cache|function/i.test(err.message)) throw err;
+        const { error } = await sb.auth.updateUser({ password: ww });
+        if (error) throw new Error(vertaalFout(error.message));
+        await q(sb.rpc('ww_gewijzigd')).catch(() => {});
+      }
+      sessie.moetWw = false;
+      bewaarProfiel(sessie.user.id, { ...(leesProfiel(sessie.user.id) || {}), moet_ww_wijzigen: false });
+      v.close(); v.remove();
+      melding('Je wachtwoord is gewijzigd. Voortaan log je hiermee in.');
+    } catch (err) {
+      fout(isNetwerkFout(err) ? 'Geen verbinding. Probeer opnieuw zodra je internet hebt.' : err.message);
+      knop.disabled = false;
+    }
+  };
+  v.showModal();
+}
+
 function vertaalFout(m) {
   if (/invalid login credentials/i.test(m)) return 'E-mailadres of wachtwoord klopt niet.';
   if (/already registered/i.test(m)) return 'Er bestaat al een account met dit e-mailadres. Log in.';
@@ -312,7 +355,8 @@ async function laadRol() {
 async function route() {
   if (!isGeconfigureerd) return nietGeconfigureerd();
   if (!sessie.user) return loginView();
-  if (window.__herstel || sessie.moetWw) return nieuwWachtwoordView();   // link uit de wachtwoord-mail, of eerste keer met tijdelijk wachtwoord
+  if (window.__herstel) return nieuwWachtwoordView();   // via de link uit de wachtwoord-mail
+  if (sessie.moetWw) eigenWachtwoordPopup();             // eerste keer met een tijdelijk wachtwoord
   markeerActief();
   const [, pad, a, b] = location.hash.split('/');
   try {
