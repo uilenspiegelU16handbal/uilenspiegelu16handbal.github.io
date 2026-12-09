@@ -9,19 +9,19 @@ test('xpVoorSchot: 5 voor een goal, 5 extra op de gevraagde plek', () => {
   assert.equal(xpVoorSchot({ resultaat: 'redding', doelzone: 7, uitdaging_zone: 7 }), 0);
 });
 
-test('berekenXP: schoten (max 100 per dag), aanwezigheid, zelfevaluatie 1x per maand', () => {
+test('berekenXP: elke goal telt (geen maximum per dag), aanwezigheid, zelfevaluatie 1x per maand', () => {
   const goal = (datum, plek = false) => ({ datum, resultaat: 'goal', doelzone: 1, uitdaging_zone: plek ? 1 : 2 });
   const schoten = [
-    ...Array.from({ length: 12 }, () => goal('2026-11-20', true)),   // 12 x 10 = 120 -> max 100
+    ...Array.from({ length: 12 }, () => goal('2026-11-20', true)),   // 12 x 10 = 120, telt volledig
     goal('2026-11-21'), goal('2026-11-21', true), { datum: '2026-11-21', resultaat: 'mis', doelzone: null, uitdaging_zone: 4 },
   ];
   const aanwezig = [{ status: 'aanwezig' }, { status: 'aanwezig' }, { status: 'afwezig' }, { status: 'verwittigd' }];
   const zelf = [{ datum: '2026-10-02' }, { datum: '2026-10-28' }, { datum: '2026-11-05' }];
   const r = berekenXP({ schoten, aanwezig, zelf });
-  assert.equal(r.bronnen.schieten, 115);          // 100 (afgetopt) + 15
+  assert.equal(r.bronnen.schieten, 135);          // 120 + 15: wat de sessie toont, krijg je ook
   assert.equal(r.bronnen.training, 10);
   assert.equal(r.bronnen.zelfevaluatie, 20);      // oktober + november
-  assert.equal(r.totaal, 145);
+  assert.equal(r.totaal, 165);
   assert.equal(r.goals, 14);
   assert.equal(r.opPlek, 13);
 });
