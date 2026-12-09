@@ -1,6 +1,6 @@
 // XP en levels (zonder DOM, testbaar). XP wordt telkens berekend uit schoten, aanwezigheden en zelfevaluaties.
 
-export const XP = { goal: 5, opPlek: 5, training: 5, zelfevaluatie: 10, maxSchietenPerDag: 100,
+export const XP = { goal: 5, opPlek: 5, training: 5, zelfevaluatie: 10,
   redding: 5, middenDicht: 15, dertigProcent: 20, maxKeepenPerDag: 100 };
 
 // Middelste kolom van het doel (midden boven, midden, midden onder)
@@ -43,9 +43,8 @@ export function berekenKeeperXP(tegen = []) {
 // schoten: training_schoten (datum, resultaat, doelzone, uitdaging_zone), aanwezig: {status}, zelf: {datum}
 // tegen: schoten op deze speler als doelman
 export function berekenXP({ schoten = [], aanwezig = [], zelf = [], tegen = [] }) {
-  const perDag = new Map();
-  for (const s of schoten) perDag.set(s.datum, (perDag.get(s.datum) || 0) + xpVoorSchot(s));
-  const schieten = [...perDag.values()].reduce((t, x) => t + Math.min(XP.maxSchietenPerDag, x), 0);
+  // Elke goal telt: wat de schiettraining toont, krijg je ook (geen maximum per dag)
+  const schieten = schoten.reduce((t, s) => t + xpVoorSchot(s), 0);
   const training = aanwezig.filter(a => a.status === 'aanwezig').length * XP.training;
   const maanden = new Set(zelf.map(z => String(z.datum).slice(0, 7)));
   const zelfevaluatie = maanden.size * XP.zelfevaluatie;

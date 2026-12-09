@@ -102,8 +102,7 @@ export async function xpRanglijstView() {
         <span class="rang-naam"><a href="#/speler/${s.id}">${s.rugnummer != null ? `#${esc(s.rugnummer)} ` : ''}${esc(s.naam)}</a></span>
         <div class="xp-balk"><span style="width:${l.pct}%"></span></div>
         <b>Lv ${l.level}</b><small class="zacht">${r.totaal} XP · ${badges.length} ${badges.length === 1 ? 'badge' : 'badges'} ${badges.map(b => b.icoon).join('')}</small></div>`).join('')}
-      <p class="zacht" style="font-size:.85rem;margin-top:1rem">XP: goal in de schiettraining +${XP.goal}, op de gevraagde plek +${XP.opPlek} extra
-        (max ${XP.maxSchietenPerDag} XP schieten per dag) · aanwezig op training +${XP.training} · zelfevaluatie +${XP.zelfevaluatie} (1 keer per maand).
+      <p class="zacht" style="font-size:.85rem;margin-top:1rem">XP: goal in de schiettraining +${XP.goal}, op de gevraagde plek +${XP.opPlek} extra · aanwezig op training +${XP.training} · zelfevaluatie +${XP.zelfevaluatie} (1 keer per maand).
         Doelmannen: redding +${XP.redding}, alles in het midden gestopt +${XP.middenDicht} (min. 3 schoten),
         30% gestopt op een dag +${XP.dertigProcent} (min. 10 schoten op doel), max ${XP.maxKeepenPerDag} XP keepen per dag.</p>
     </section>`);
