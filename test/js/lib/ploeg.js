@@ -21,7 +21,7 @@ export const PLOEGEN = {
     dataBestand: 'clubee-heren1.json',
     helftMinuten: 30,                                             // elke helft duurt 30 minuten
     standaardFoto: null, fotoCredit: null,                        // geen eigen standaardfoto: trainer uploadt er een
-    functies: { rapporten: false, xp: false, trainingen: false, schieten: false, playbook: false, opstelling: false, ploegstats: true, keeperLive: true, klassement: false },
+    functies: { rapporten: false, xp: false, trainingen: false, schieten: false, playbook: false, opstelling: false, ploegstats: true, keeperLive: true, klassement: true },
   },
 };
 

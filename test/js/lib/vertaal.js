@@ -46,7 +46,7 @@ const WOORDEN = {
   'Alle matchen volgen': 'Suivre tous les matchs', 'als matchwatcher': 'comme observateur', 'Jij zit in de selectie.': 'Tu es dans la sélection.',
   'Bekijk de opstelling': 'Voir la composition', 'gewonnen': 'gagnés', 'gelijk': 'nuls', 'verloren': 'perdus',
   // ploegstats
-  'Gespeeld': 'Joués', 'Gewonnen': 'Gagnés', 'Goals voor': 'Buts pour', 'Goals tegen': 'Buts contre', 'Topschutters': 'Meilleurs buteurs',
+  'Gespeeld': 'Joués', 'Klassement': 'Classement', 'Volledig klassement op Clubee': 'Classement complet sur Clubee', 'Ptn': 'Pts', 'Gewonnen': 'Gagnés', 'Goals voor': 'Buts pour', 'Goals tegen': 'Buts contre', 'Topschutters': 'Meilleurs buteurs',
   'Speler': 'Joueur', 'Goals': 'Buts', 'Gem.': 'Moy.', '7 m': '7 m', '2 min': '2 min', 'Live raak': 'Réussite live',
   'Nog geen spelers.': 'Pas encore de joueurs.', 'Uitslagen': 'Résultats', 'Nog geen gespeelde matchen.': 'Pas encore de matchs joués.',
   'Live raak: % schoten raak in de matchen die live gevolgd werden (aantal schoten tussen haakjes).': 'Réussite live : % de tirs marqués dans les matchs suivis en direct (nombre de tirs entre parenthèses).',
@@ -130,6 +130,9 @@ const REGELS = [
   [/^(\d+) reddingen op (\d+) schoten op doel$/, (_, r, n) => `${r} arrêts sur ${n} tirs cadrés`],
   [/^op (\d+) schoten op doel$/, (_, n) => `sur ${n} tirs cadrés`],
   [/^(\d+) (goals|reddingen|missers)$/, (_, n, w) => `${n} ${{ goals: 'buts', reddingen: 'arrêts', missers: 'ratés' }[w]}`],
+  [/^Klassement (.+)$/, (_, c) => `Classement ${c}`],
+  [/^(\d+)e · (\d+) ptn$/, (_, n, p) => `${n}e · ${p} pts`],
+  [/^(.+) · bijgewerkt (\d\d\/\d\d\/\d{4})$/, (_, r, d) => `${r} · mis à jour ${d}`],
   [/^● live · bijgewerkt (.+)$/, (_, w) => `● live · mis à jour ${w === 'zonet' ? "à l'instant" : w.replace('geleden', '').trim() + ' plus tôt'}`],
   [/^(\d+) spelers(.*)$/, (_, n, r) => `${n} joueurs${r.replace(/(\d+) zonder nummer/, '$1 sans numéro').replace(/(\d+) zonder rapport dit seizoen/, '$1 sans rapport cette saison')}`],
   [/^(\d+) matchen$/, (_, n) => `${n} matchs`],
