@@ -2886,7 +2886,7 @@
   {
    "clubee_id": 3054984,
    "datum": "2027-01-30",
-   "uur": "16:30",
+   "uur": "10:00",
    "status": "gepland",
    "thuis": "Hubo U16 VHV Q 1 (U16 M)",
    "uit": "Uilenspiegel U16 VHV Q (U16 M)",
@@ -3005,8 +3005,8 @@
   },
   {
    "clubee_id": 3054996,
-   "datum": "2027-04-18",
-   "uur": "16:30",
+   "datum": "2027-04-17",
+   "uur": "14:00",
    "status": "gepland",
    "thuis": "Hubo U16 VHV Q 2 (U16 M)",
    "uit": "Uilenspiegel U16 VHV Q (U16 M)",
@@ -3236,5 +3236,5 @@
    "url": "https://www.clubee.com/handballbelgium/standings-371073v4/leagues/18719/seasons/220"
   }
  ],
- "bijgewerkt": "2026-12-04T14:35:43.951Z"
+ "bijgewerkt": "2026-12-06T15:28:00.552Z"
 }
