@@ -24,7 +24,7 @@ export async function klassementHtml() {
         <thead><tr><th>#</th><th>Ploeg</th><th title="Gespeeld">M</th><th title="Gewonnen">W</th><th title="Gelijk">G</th><th title="Verloren">V</th>
 <th title="Doelsaldo">+/-</th><th title="Punten">Ptn</th></tr></thead>
         <tbody>${k.rijen.map(r => `<tr${r.eigen ? ' class="eigen-rij"' : ''}>
-          <td>${r.plaats}</td><td>${esc(korteNaam(r.ploeg))}</td><td>${r.gespeeld}</td><td>${r.gewonnen}</td><td>${r.gelijk}</td><td>${r.verloren}</td>
+          <td>${r.plaats}</td><td translate="no">${esc(korteNaam(r.ploeg))}</td><td>${r.gespeeld}</td><td>${r.gewonnen}</td><td>${r.gelijk}</td><td>${r.verloren}</td>
           <td title="${r.voor}–${r.tegen}">${r.saldo > 0 ? '+' : ''}${r.saldo}</td><td><b>${r.punten}</b></td></tr>`).join('')}</tbody>
       </table></div>
       ${k.url ? `<p class="zacht" style="font-size:.85rem;margin-top:.5rem"><a href="${esc(k.url)}" target="_blank" rel="noopener">Volledig klassement op Clubee</a></p>` : ''}

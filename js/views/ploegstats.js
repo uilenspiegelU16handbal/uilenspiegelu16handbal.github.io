@@ -6,17 +6,19 @@ import { formatDatum } from '../lib/voortgang.js';
 import { topschutters } from '../lib/ploegstats.js';
 import { scoreUitEvents } from '../lib/live.js';
 import { opSeizoen, gekozenSeizoen } from '../seizoen-keuze.js';
+import { klassementHtml } from './klassement.js';
 
 export async function ploegstatsView() {
   laden();
   const trainer = sessie.rol === 'trainer';
-  const [spelers, goals, events, matches, ik] = await Promise.all([
+  const [spelers, goals, events, matches, ik, klassement] = await Promise.all([
     // Spelers zien enkel naam en rugnummer van ploegmaten (geen e-mailadressen)
     trainer ? q(sb.from('players').select('id, naam, rugnummer')) : q(sb.rpc('ploeg_spelers')).then(r => r ?? []),
     q(sb.from('goals').select('player_id, match_id, aantal, zeven_m, twee_min, matches(datum)')),
     q(sb.from('match_events').select('match_id, player_id, soort, resultaat, matches(datum)')).catch(() => []),
     q(sb.from('matches').select('*').order('datum', { ascending: false })),
     trainer ? null : q(sb.from('players').select('id').eq('user_id', sessie.user.id).maybeSingle()),
+    klassementHtml(),   // stand in de competitie (Clubee), als de ploeg die heeft
   ]);
   const lijst = topschutters(spelers, opSeizoen(goals, g => g.matches?.datum), opSeizoen(events, e => e.matches?.datum));
   const gespeeld = opSeizoen(matches, m => m.datum).filter(m => m.score_voor != null && m.score_tegen != null);
@@ -37,6 +39,7 @@ export async function ploegstatsView() {
       <div class="stat"><div class="titel">Goals voor</div><div class="waarde">${voor}</div>${gespeeld.length ? `<small class="zacht">${(voor / gespeeld.length).toFixed(1)} per match</small>` : ''}</div>
       <div class="stat"><div class="titel">Goals tegen</div><div class="waarde">${tegen}</div>${gespeeld.length ? `<small class="zacht">${(tegen / gespeeld.length).toFixed(1)} per match</small>` : ''}</div>
     </div>
+    ${klassement ? `<div class="klassementen">${klassement}</div>` : ''}
     <section class="kaart">
       <h2>Topschutters</h2>
       ${lijst.length ? `<div class="tabel-scroll"><table class="tabel">
