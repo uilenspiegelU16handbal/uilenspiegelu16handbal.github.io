@@ -122,7 +122,7 @@ Een andere competitie of ploeg? Voeg ze toe in `clubee.config.json` (per competi
 Bovenaan staat de keuze **Seizoen 2026-27** (een seizoen loopt van 1 augustus tot 31 juli). Rapporten, matchen, trainingen, schiettraining en ranglijsten tonen enkel dat seizoen. Kies **Alle seizoenen** om over de jaren heen te kijken. De keuze wordt per toestel onthouden.
 
 ### XP en uitdagingen
-Eenmalig: voer [`supabase/update-19-xp.sql`](supabase/update-19-xp.sql) uit. In de schiettraining vraagt de app bij elk schot een plek in het doel. XP: goal +5, op de gevraagde plek +5 extra (max 100 XP schieten per dag), aanwezig op training +5, zelfevaluatie +10 (1 keer per maand). Spelers zien hun eigen level op hun startpagina; de trainer ziet de **XP-ranglijst** (Home). XP telt per seizoen.
+Eenmalig: voer [`supabase/update-19-xp.sql`](supabase/update-19-xp.sql) uit. In de schiettraining vraagt de app bij elk schot een plek in het doel. XP: goal +5, op de gevraagde plek +5 extra (geen maximum per dag), aanwezig op training +5, zelfevaluatie +10 (1 keer per maand). Spelers zien hun eigen level op hun startpagina; de trainer ziet de **XP-ranglijst** (Home). XP telt per seizoen.
 
 ### Playbook (aanvalssystemen)
 Eenmalig: voer [`supabase/update-18-playbook.sql`](supabase/update-18-playbook.sql) uit. Via **Playbook** maakt de trainer aanvalssystemen: per stap sleep je de 6 aanvallers op hun plaats en geef je de bal aan een speler. Looplijnen en passen naar de volgende stap tekent de app zelf, en met **▶ Afspelen** bewegen de spelers vloeiend. Alle ingelogde spelers kunnen het playbook bekijken en afspelen.
@@ -138,6 +138,12 @@ Eenmalig: voer [`supabase/update-12-ploegfoto.sql`](supabase/update-12-ploegfoto
 
 ### App op je gsm
 Op de startpagina staat **📲 Zet de app op je gsm**. Android: knop *Installeer de app*. iPhone: in Safari **Deel → Zet op beginscherm**. De app opent dan schermvullend met het clublogo.
+
+### Latere updates (eenmalig uitvoeren in de SQL Editor)
+- [`update-20-avatar.sql`](supabase/update-20-avatar.sql): avatar per speler.
+- [`update-21-keeper-live.sql`](supabase/update-21-keeper-live.sql), [`update-22-time-out.sql`](supabase/update-22-time-out.sql), [`update-23-selectie.sql`](supabase/update-23-selectie.sql): Heren 1 live (keeper pakt, time-outs, selectie van max 16).
+- [`update-24-testtoegang.sql`](supabase/update-24-testtoegang.sql): vinkje **Testversie** bij Accounts.
+- [`update-25-trainers.sql`](supabase/update-25-trainers.sql) en [`update-27-eerste-wachtwoord.sql`](supabase/update-27-eerste-wachtwoord.sql) (bevat update-26): extra trainers. De maker maakt bij **Accounts** een trainer-account met een gebruikersnaam en tijdelijk wachtwoord; bij de eerste keer inloggen kiest de trainer zelf een wachtwoord.
 
 ## Uitproberen met testspelers
 Voer [`supabase/testdata.sql`](supabase/testdata.sql) uit in de SQL Editor: 4 fictieve spelers (Test Kobe #90 doelman, Test Tom #91, Test Jonas #92, Test Mats #93) met rapporten, 3 testmatchen, trainingen en schiettraining. Alles weer weg met [`supabase/testdata-verwijderen.sql`](supabase/testdata-verwijderen.sql); echte gegevens blijven staan.
