@@ -1,7 +1,7 @@
 // Ploegen op dezelfde site: de ploeg volgt uit het pad (U16 bovenaan, Heren 1 onder /heren1/).
 // Elke ploeg heeft een eigen Supabase-project. De "anon" keys mogen publiek staan: de database beschermt zichzelf (RLS).
 
-const ALLES = { rapporten: true, xp: true, trainingen: true, schieten: true, playbook: true, opstelling: true, ploegstats: false, keeperLive: false, klassement: true };
+const ALLES = { rapporten: true, xp: true, trainingen: true, schieten: true, playbook: true, opstelling: true, ploegstats: false, keeperLive: true, klassement: true };
 
 export const PLOEGEN = {
   u16: {
@@ -10,6 +10,7 @@ export const PLOEGEN = {
     anonKey: 'sb_publishable_fBhqEW10hCXuCQ5JFWjlrw_Ht6N7v7j',
     opslagSleutel: null,                // standaard: bestaande inlogsessies blijven werken
     dataBestand: 'clubee.json',
+    helftMinuten: 25,                                             // elke helft duurt 25 minuten
     standaardFoto: 'img/ploeg.jpg', fotoCredit: 'Denis Luyten',   // ploegfoto tot de trainer er een uploadt
     functies: ALLES,
   },

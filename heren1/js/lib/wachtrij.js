@@ -25,5 +25,7 @@ export function isBlijvendeFout(error, { ingelogd = true } = {}) {
   if (!error) return false;
   if (/fetch|network|load failed|timeout|offline/i.test(error.message || '')) return false;
   if (String(error.code) === '42501' && !ingelogd) return false;
+  // Nieuwe soort live-actie die de database nog niet kent (SQL-update nog niet uitgevoerd): bewaren tot die er is
+  if (/match_events_soort_check/.test(error.message || '')) return false;
   return /^(23|42|22|P0)/.test(String(error.code || ''));
 }
