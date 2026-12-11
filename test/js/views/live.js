@@ -62,8 +62,11 @@ export async function liveView(matchId) {
   const doelmannen = () => { const k = kiesbaar().filter(isDoelman); return k.length ? k : spelers.filter(isDoelman); };
   let keeper = huidigeKeeper(events, localStorage.getItem(KEEPER_SLEUTEL));
   if (keeper && !doelmannen().some(d => d.id === keeper)) keeper = null;
-  // Heren 1: simpele versie (wie scoorde/miste, keeper, 2 min) of uitgebreide (met plaats en doelzone)
-  const simpel = metKeeper && localStorage.getItem('liveModus') !== 'uitgebreid';
+  // Simpele versie (wie scoorde/miste, 2 min) of uitgebreide (met plaats en doelzone), per ploeg onthouden.
+  // Standaard: Heren 1 simpel, U16 uitgebreid (zoals vroeger).
+  const MODUS_SLEUTEL = `liveModus:${PLOEG.id}`;
+  const modus = localStorage.getItem(MODUS_SLEUTEL) ?? (metKeeper ? localStorage.getItem('liveModus') : null) ?? (metKeeper ? 'simpel' : 'uitgebreid');
+  const simpel = modus !== 'uitgebreid';
   // Scorebord: links staat de thuisploeg (bij een uitmatch dus de tegenstander)
   const thuisLinks = !metKeeper || match.thuis !== false;
   const MAX_TO = 3;
@@ -83,12 +86,12 @@ export async function liveView(matchId) {
       <p class="helft-einde" id="helftEinde" hidden></p>
       ${metKeeper ? '<div class="keeper-balk"><button class="keeper-keuze" id="selectieKnop"></button><button class="keeper-keuze" id="keeperKnop"></button></div>' : ''}
     </section>
-    ${metKeeper ? `<div class="live-modus"><div class="tabs">
+    <div class="live-modus"><div class="tabs">
       <button data-modus="simpel" class="${simpel ? 'actief' : ''}">Simpel</button>
-      <button data-modus="uitgebreid" class="${simpel ? '' : 'actief'}">Uitgebreid</button></div></div>` : ''}
+      <button data-modus="uitgebreid" class="${simpel ? '' : 'actief'}">Uitgebreid</button></div></div>
     <div class="live-knoppen">
-      ${metKeeper ? `<button class="live-knop schot" id="kGoal">Goal</button>
-      <button class="live-knop mis" id="kMis">Mis</button>` : '<button class="live-knop schot" id="kSchot">Goal / mis</button>'}
+      <button class="live-knop schot" id="kGoal">Goal</button>
+      <button class="live-knop mis" id="kMis">Mis</button>
       ${metKeeper ? (() => {
         const to = (id, naam) => `<button class="live-knop to-knop" id="${id}">⏱<b>Time-out</b><small>${esc(naam)}</small><small id="${id}N"></small></button>`;
         const wij = to('toWij', PLOEG.kort), zij = to('toZij', match.tegenstander);
@@ -97,7 +100,7 @@ export async function liveView(matchId) {
           <button class="live-knop tegen" id="kTegen">Goal tegenstander</button>${thuisLinks ? zij : wij}</div>`;
       })() : '<button class="live-knop tegen" id="kTegen">Tegengoal</button>'}
       <button class="live-knop straf" id="kStraf">2 min</button>
-      <button class="live-knop verlies" id="kVerlies">Balverlies</button>
+      <button class="live-knop verlies${metKeeper ? '' : ' breed'}" id="kVerlies">Balverlies</button>
       <button class="live-knop terugdraai breed" id="kOngedaan">↶ Ongedaan</button>
     </div>
     <p class="sync zacht" id="sync"></p>
@@ -279,7 +282,6 @@ export async function liveView(matchId) {
       bewaar({ soort: 'schot', resultaat, player_id: id, helft: m.helft, seconde: m.seconde }); sluit();
     });
   };
-  document.getElementById('kSchot')?.addEventListener('click', () => schotFlow());
   // Simpel: enkel wie; uitgebreid: wie, van waar en waar in het doel
   document.getElementById('kGoal')?.addEventListener('click', () => (simpel ? snelSchot('goal') : schotFlow('goal')));
   document.getElementById('kMis')?.addEventListener('click', () => (simpel ? snelSchot('mis') : schotFlow('mis')));
@@ -409,7 +411,7 @@ export async function liveView(matchId) {
     if (t) t.onclick = () => { bewaar({ soort: 'twee_min_tegen', helft: m.helft, seconde: m.seconde }); sluit(); };
   };
   document.querySelectorAll('[data-modus]').forEach(b => b.onclick = () => {
-    localStorage.setItem('liveModus', b.dataset.modus);
+    localStorage.setItem(MODUS_SLEUTEL, b.dataset.modus);
     liveView(matchId);
   });
   const kVerlies = document.getElementById('kVerlies');
