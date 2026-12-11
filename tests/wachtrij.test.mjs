@@ -34,3 +34,9 @@ test('isBlijvendeFout: geen toegang zonder geldige login is tijdelijk (niet wegg
   assert.equal(isBlijvendeFout(rls), true);                         // zonder info: zoals vroeger
   assert.equal(isBlijvendeFout({ code: '23503', message: 'fk' }, { ingelogd: false }), true);
 });
+
+test('isBlijvendeFout: soort die de database nog niet kent (update nog niet uitgevoerd) blijft wachten', () => {
+  const fout = { code: '23514', message: 'new row for relation "match_events" violates check constraint "match_events_soort_check"' };
+  assert.equal(isBlijvendeFout(fout), false);
+  assert.equal(isBlijvendeFout({ code: '23514', message: 'violates check constraint "iets_anders"' }), true);
+});
