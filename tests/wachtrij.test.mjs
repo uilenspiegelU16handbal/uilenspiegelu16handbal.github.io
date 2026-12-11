@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { zetInWachtrij, pasToeOpLijst } from '../js/lib/wachtrij.js';
+import { zetInWachtrij, pasToeOpLijst, isBlijvendeFout } from '../js/lib/wachtrij.js';
 
 test('toevoegen en verwijderen komen in de wachtrij', () => {
   let w = zetInWachtrij([], { op: 'insert', rij: { id: '1' } });
@@ -25,4 +25,12 @@ test('pasToeOpLijst: een nieuwere versie van dezelfde rij vervangt de oude (bijw
   const server = [{ id: 's1', gestopt_op: null }];
   const w = [{ op: 'insert', rij: { id: 's1', gestopt_op: '2026-11-25T18:00' } }];
   assert.deepEqual(pasToeOpLijst(server, w), [{ id: 's1', gestopt_op: '2026-11-25T18:00' }]);
+});
+
+test('isBlijvendeFout: geen toegang zonder geldige login is tijdelijk (niet weggooien)', () => {
+  const rls = { code: '42501', message: 'new row violates row-level security policy' };
+  assert.equal(isBlijvendeFout(rls, { ingelogd: false }), false);   // login nog niet vernieuwd na offline
+  assert.equal(isBlijvendeFout(rls, { ingelogd: true }), true);     // echt geen recht meer
+  assert.equal(isBlijvendeFout(rls), true);                         // zonder info: zoals vroeger
+  assert.equal(isBlijvendeFout({ code: '23503', message: 'fk' }, { ingelogd: false }), true);
 });

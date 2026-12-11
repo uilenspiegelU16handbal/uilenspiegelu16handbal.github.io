@@ -68,12 +68,13 @@ export async function accountsView() {
   document.querySelectorAll('[data-ww]').forEach(b => b.onclick = async () => {
     const p = profielen.find(x => x.id === b.dataset.ww);
     const voorstel = 'handbal-' + String(Math.floor(1000 + Math.random() * 9000));
-    const ww = prompt(`Nieuw wachtwoord voor ${p.email} (minstens 6 tekens).
-Geef het daarna door; de persoon kan het zelf nog wijzigen via "Wachtwoord vergeten".`, voorstel);
+    const wie = toonLogin(p.email), trainer = p.role === 'trainer';
+    const ww = prompt(`Nieuw wachtwoord voor ${wie} (minstens 6 tekens).
+Geef het daarna door; ${trainer ? 'bij de volgende keer inloggen kiest hij zelf een nieuw wachtwoord.' : 'de persoon kan het zelf nog wijzigen via "Wachtwoord vergeten".'}`, voorstel);
     if (ww == null) return;
     try {
       await q(sb.rpc('zet_wachtwoord', { gebruiker: p.id, wachtwoord: ww.trim() }));
-      alert(`Klaar! ${p.email} kan nu inloggen met:
+      alert(`Klaar! ${wie} kan nu inloggen met:
 
 ${ww.trim()}`);
     } catch (err) {
