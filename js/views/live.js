@@ -65,7 +65,8 @@ export async function liveView(matchId) {
   // Simpele versie (wie scoorde/miste, 2 min) of uitgebreide (met plaats en doelzone), per ploeg onthouden.
   // Standaard: Heren 1 simpel, U16 uitgebreid (zoals vroeger).
   const MODUS_SLEUTEL = `liveModus:${PLOEG.id}`;
-  const modus = localStorage.getItem(MODUS_SLEUTEL) ?? (metKeeper ? localStorage.getItem('liveModus') : null) ?? (metKeeper ? 'simpel' : 'uitgebreid');
+  const heren1 = PLOEG.id === 'heren1';
+  const modus = localStorage.getItem(MODUS_SLEUTEL) ?? (heren1 ? localStorage.getItem('liveModus') : null) ?? (heren1 ? 'simpel' : 'uitgebreid');
   const simpel = modus !== 'uitgebreid';
   // Scorebord: links staat de thuisploeg (bij een uitmatch dus de tegenstander)
   const thuisLinks = !metKeeper || match.thuis !== false;
