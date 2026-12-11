@@ -19,8 +19,11 @@ export function pasToeOpLijst(server, wachtrij) {
 
 // Weigert de database een actie definitief (bv. rechten, ontbrekende speler, ongeldige waarde)?
 // Dan heeft opnieuw proberen geen zin. Verbindingsfouten (geen wifi) zijn wel tijdelijk.
-export function isBlijvendeFout(error) {
+// ingelogd: false = er is (nog) geen geldige login, bv. net terug online en de login is nog niet vernieuwd.
+// Dan is "geen toegang" (42501) tijdelijk: later opnieuw proberen in plaats van de actie weg te gooien.
+export function isBlijvendeFout(error, { ingelogd = true } = {}) {
   if (!error) return false;
   if (/fetch|network|load failed|timeout|offline/i.test(error.message || '')) return false;
+  if (String(error.code) === '42501' && !ingelogd) return false;
   return /^(23|42|22|P0)/.test(String(error.code || ''));
 }

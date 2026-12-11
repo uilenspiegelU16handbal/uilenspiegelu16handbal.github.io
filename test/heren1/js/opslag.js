@@ -58,7 +58,11 @@ export function maakOpslag({ tabel, voorvoegsel, filter, optioneel = [] }) {
           ontbreekt.forEach(k => delete zonder[k]);
           ({ error } = await sb.from(tabel).upsert(zonder, { onConflict: 'id' }));
         }
-        if (error && isBlijvendeFout(error)) {
+        // Geen toegang? Eerst nagaan of de login nog geldig is (na lang offline kan die verlopen zijn)
+        const ingelogd = error?.code === '42501'
+          ? await sb.auth.getSession().then(({ data }) => !!data.session && data.session.expires_at * 1000 > Date.now()).catch(() => false)
+          : true;
+        if (error && isBlijvendeFout(error, { ingelogd })) {
           // De database weigert dit definitief (bv. account ontkoppeld): weggooien zodat de rest niet vast blijft zitten
           logFout(`Niet bewaard in ${tabel}: ${error.message}`);
           const nu = lees(sleutel(scope, 'wachtrij'), []);
