@@ -511,13 +511,21 @@ a.kal-lijn:hover b { color: var(--accent); }
 .kl-tekst { display: grid; }
 .uitslag { font: 800 1.2rem var(--display); padding: .15rem .5rem; border-radius: 6px; }
 .uitslag.w { background: var(--goed-bg); color: var(--goed); }
-.uitslag.v { background: color-mix(in srgb, var(--fout) 14%, var(--kaart)); color: var(--fout); }
-.uitslag.g { background: var(--bg); }
+.uitslag.v { background: color-mix(in srgb, var(--res-v) 16%, var(--kaart)); color: var(--res-v); }
+.uitslag.g { background: color-mix(in srgb, var(--res-g) 14%, var(--kaart)); color: var(--res-g); }
+/* Kalender: gespeelde matchen krijgen een gekleurde rand (groen winst, blauw gelijk, oranje verlies) */
+.kalender { --res-w: #1fa971; --res-g: #3b82f6; --res-v: #f08a24; }
+.kal-match.res-w, .kal-match.res-g, .kal-match.res-v { border: 2px solid var(--res); border-left-width: 4px; background: color-mix(in srgb, var(--res) 14%, var(--kaart)); }
+.res-w { --res: var(--res-w); } .res-g { --res: var(--res-g); } .res-v { --res: var(--res-v); }
+.kal-lijn.res-w, .kal-lijn.res-g, .kal-lijn.res-v { border: 2px solid var(--res); border-left-width: 6px; border-radius: 10px; padding: .6rem .7rem; margin: .4rem 0; }
 @media (max-width: 720px) {
   .kal-cel { min-height: 54px; padding: .2rem; }
   .kal-match { padding: 0; border: 0; background: none; }
   .kal-match .km-uur, .kal-match .km-naam { display: none; }
   .kal-cel.heeft::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); align-self: center; margin-top: auto; }
+  .kal-cel.res-w, .kal-cel.res-g, .kal-cel.res-v { outline: 2px solid var(--res); outline-offset: -2px; }
+  .kal-cel.res-w::after, .kal-cel.res-g::after, .kal-cel.res-v::after { background: var(--res); }
+  .kal-match.res-w, .kal-match.res-g, .kal-match.res-v { border: 0; background: none; }
 }
 @media (max-width: 720px) { .kal-kop h2 { font-size: 1.3rem; white-space: nowrap; min-width: 0; } .kal-kop { gap: .4rem; } }
 
