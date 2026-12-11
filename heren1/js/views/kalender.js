@@ -33,8 +33,10 @@ export async function kalenderView() {
   </div>`);
 
   const label = k => (k.thuis ? `Thuis tegen ${k.tegenstander}` : `Uit bij ${k.tegenstander}`);
-  const uitslag = k => (k.status === 'gespeeld' && k.score_voor != null
-    ? `<b class="uitslag ${k.score_voor > k.score_tegen ? 'w' : k.score_voor < k.score_tegen ? 'v' : 'g'}">${k.score_voor}–${k.score_tegen}</b>` : '');
+  // Gespeelde match: w = winst (groen), g = gelijk (blauw), v = verlies (oranje)
+  const res = k => (k.status === 'gespeeld' && k.score_voor != null ? (k.score_voor > k.score_tegen ? 'w' : k.score_voor < k.score_tegen ? 'v' : 'g') : '');
+  const resKlas = k => (res(k) ? ` res-${res(k)}` : '');
+  const uitslag = k => (res(k) ? `<b class="uitslag ${res(k)}">${k.score_voor}–${k.score_tegen}</b>` : '');
   const link = k => (trainer && k.match_id ? `#/wedstrijd/${k.match_id}` : null);
 
   function teken() {
@@ -48,9 +50,9 @@ export async function kalenderView() {
       DAGEN.map(d => `<div class="kal-dagnaam">${d}</div>`).join('') +
       raster.flat().map(c => {
         const dag = items.filter(k => k.datum === c.datum);
-        return `<div class="kal-cel ${c.inMaand ? '' : 'buiten'} ${c.datum === vandaagIso ? 'vandaag' : ''} ${dag.length ? 'heeft' : ''}">
+        return `<div class="kal-cel ${c.inMaand ? '' : 'buiten'} ${c.datum === vandaagIso ? 'vandaag' : ''} ${dag.length ? 'heeft' : ''}${dag.length ? resKlas(dag[0]) : ''}">
           <span class="kal-nr">${c.dag}</span>
-          ${dag.map(k => `<span class="kal-match ${k.status} ${k.thuis ? 'thuis' : 'uit'}" title="${esc(label(k))}">
+          ${dag.map(k => `<span class="kal-match ${k.status} ${k.thuis ? 'thuis' : 'uit'}${resKlas(k)}" title="${esc(label(k))}">
             <span class="km-uur">${k.status === 'gespeeld' && k.score_voor != null ? `${k.score_voor}–${k.score_tegen}` : esc(k.uur ?? '')}</span>
             <span class="km-naam">${k.competitie === 'VHV' ? '<b class="km-vhv">VHV</b> ' : ''}${naamNV(k.tegenstander)}</span></span>`).join('')}
         </div>`;
@@ -64,7 +66,7 @@ export async function kalenderView() {
         <span class="kl-tekst"><b>${esc(label(k))} ${compTag(k.competitie)}</b>
           <small class="zacht">${k.status === 'afgelast' ? 'Afgelast' : k.uur ? `om ${esc(k.uur)}` : ''}${k.status === 'gepland' && k.datum === vandaagIso ? ' · vandaag' : ''}</small></span>
         ${uitslag(k)}`;
-      return link(k) ? `<a class="kal-lijn ${k.status}" href="${link(k)}">${inhoud}</a>` : `<div class="kal-lijn ${k.status}">${inhoud}</div>`;
+      return link(k) ? `<a class="kal-lijn ${k.status}${resKlas(k)}" href="${link(k)}">${inhoud}</a>` : `<div class="kal-lijn ${k.status}${resKlas(k)}">${inhoud}</div>`;
     }).join('');
   }
 
