@@ -2850,7 +2850,7 @@
   {
    "clubee_id": 3054138,
    "datum": "2027-01-23",
-   "uur": "17:30",
+   "uur": "15:00",
    "status": "gepland",
    "thuis": "Uilenspiegel U16 VHV R (U16 M)",
    "uit": "Biobest Sasja U16 VHV R (U16 M/F)",
@@ -2874,7 +2874,7 @@
   {
    "clubee_id": 3054141,
    "datum": "2027-01-30",
-   "uur": "17:30",
+   "uur": "16:15",
    "status": "gepland",
    "thuis": "Uilenspiegel U16 VHV R (U16 M)",
    "uit": "Lebbeke U16 VHV R (U16 M)",
@@ -2922,7 +2922,7 @@
   {
    "clubee_id": 3054147,
    "datum": "2027-02-20",
-   "uur": "17:30",
+   "uur": "17:00",
    "status": "gepland",
    "thuis": "Uilenspiegel U16 VHV R (U16 M)",
    "uit": "Heist o/d Berg U16 VHV R (U16 M)",
@@ -2944,18 +2944,6 @@
    "competitie": "VHV"
   },
   {
-   "clubee_id": 3054150,
-   "datum": "2027-02-27",
-   "uur": "17:30",
-   "status": "gepland",
-   "thuis": "Uilenspiegel U16 VHV R (U16 M)",
-   "uit": "Welta U16 VHV-B R (U16 M)",
-   "score_thuis": null,
-   "score_uit": null,
-   "ploeg": "Uilenspiegel U16 VHV R",
-   "competitie": "Regionaal"
-  },
-  {
    "clubee_id": 3054999,
    "datum": "2027-02-27",
    "uur": "15:30",
@@ -2966,6 +2954,18 @@
    "score_uit": null,
    "ploeg": "Uilenspiegel U16 VHV Q",
    "competitie": "VHV"
+  },
+  {
+   "clubee_id": 3054150,
+   "datum": "2027-02-28",
+   "uur": "17:00",
+   "status": "gepland",
+   "thuis": "Uilenspiegel U16 VHV R (U16 M)",
+   "uit": "Welta U16 VHV-B R (U16 M)",
+   "score_thuis": null,
+   "score_uit": null,
+   "ploeg": "Uilenspiegel U16 VHV R",
+   "competitie": "Regionaal"
   },
   {
    "clubee_id": 3054153,
@@ -3018,7 +3018,7 @@
   {
    "clubee_id": 3054159,
    "datum": "2027-04-24",
-   "uur": "17:30",
+   "uur": "14:30",
    "status": "gepland",
    "thuis": "Uilenspiegel U16 VHV R (U16 M)",
    "uit": "Olse Merksem U16 VHV R (U16 M)",
@@ -3236,5 +3236,5 @@
    "url": "https://www.clubee.com/handballbelgium/standings-371073v4/leagues/18719/seasons/220"
   }
  ],
- "bijgewerkt": "2026-12-06T15:28:00.552Z"
+ "bijgewerkt": "2026-12-16T02:07:22.276Z"
 }
