@@ -5,7 +5,7 @@ import { sessie } from '../app.js';
 import { formatDatum } from '../lib/voortgang.js';
 import { topschutters } from '../lib/ploegstats.js';
 import { scoreUitEvents } from '../lib/live.js';
-import { opSeizoen, gekozenSeizoen } from '../seizoen-keuze.js';
+import { opSeizoen, seizoenLabel } from '../seizoen-keuze.js';
 import { klassementHtml } from './klassement.js';
 
 export async function ploegstatsView() {
@@ -29,10 +29,9 @@ export async function ploegstatsView() {
   const voor = gespeeld.reduce((t, m) => t + m.score_voor, 0), tegen = gespeeld.reduce((t, m) => t + m.score_tegen, 0);
   const metLive = lijst.some(r => r.schoten);
   const medaille = i => ['🥇', '🥈', '🥉'][i] || `${i + 1}.`;
-  const seizoen = gekozenSeizoen() === 'alle' ? 'Alle seizoenen' : `Seizoen ${gekozenSeizoen()}`;
 
   toon(`<a class="terug" href="#/">← Home</a>
-    <div class="paginakop"><div><h1>Ploegstats</h1><p class="zacht">${seizoen}</p></div></div>
+    <div class="paginakop"><div><h1>Ploegstats</h1><p class="zacht">${seizoenLabel()}</p></div></div>
     <div class="stats">
       <div class="stat"><div class="titel">Gespeeld</div><div class="waarde">${gespeeld.length}</div></div>
       <div class="stat"><div class="titel">Gewonnen</div><div class="waarde">${tel(1)}</div><small class="zacht">${tel(0)} gelijk · ${tel(-1)} verloren</small></div>

@@ -1,3 +1,4 @@
+// Trainer: goals importeren, uit Clubee of uit een geplakte lijst / CSV-bestand.
 import { sb, q } from '../supabase.js';
 import { toon, esc, laden, melding } from '../ui.js';
 import { parseGoalsTekst, koppelSpeler } from '../lib/importeer.js';

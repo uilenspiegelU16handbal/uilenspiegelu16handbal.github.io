@@ -98,7 +98,7 @@ const WOORDEN = {
   'Lijst importeren': 'Importer une liste', '+ Speler toevoegen': '+ Ajouter un joueur', 'Nieuwe speler': 'Nouveau joueur',
   'Nog geen rugnummer': 'Pas encore de numéro', 'kan inloggen': 'peut se connecter', 'nog niet geregistreerd': 'pas encore inscrit',
   'geen e-mail': 'pas d\'e-mail', 'geen rugnummer': 'pas de numéro', 'Geen positie': 'Pas de position', 'Speler toegevoegd': 'Joueur ajouté',
-  'Gardien': 'Gardien', 'Linkerhoek': 'Ailier gauche', 'Linkeropbouw': 'Arrière gauche', 'Spelverdeler': 'Demi-centre',
+  'Linkerhoek': 'Ailier gauche', 'Linkeropbouw': 'Arrière gauche', 'Spelverdeler': 'Demi-centre',
   'Rechteropbouw': 'Arrière droit', 'Rechterhoek': 'Ailier droit', 'Cirkelloper': 'Pivot', 'Midden': 'Centre', 'Cirkel': 'Pivot',
   '7 meter': '7 mètres', 'Tegenaanval': 'Contre-attaque', 'Thuis tegen': 'À domicile contre', 'Uit tegen': "À l'extérieur contre", 'Tijd aanpassen': 'Ajuster le temps', '📴 Geen verbinding': '📴 Pas de connexion', 'Opnieuw proberen': 'Réessayer', '▶ Verder volgen': '▶ Continuer à suivre',
   'Geen wifi of mobiele data. Een match volgen kan gewoon verder: alles wordt op dit toestel bewaard en vanzelf doorgestuurd zodra er weer verbinding is.': "Pas de wifi ni de données mobiles. Le suivi du match continue : tout est gardé sur cet appareil et envoyé automatiquement dès que la connexion revient.",

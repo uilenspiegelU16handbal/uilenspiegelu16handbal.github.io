@@ -1,3 +1,4 @@
+// Startpunt van de app: inloggen, rol laden, menu tekenen en elke pagina (#/...) naar het juiste scherm sturen.
 import { sb, q, isGeconfigureerd } from './supabase.js';
 import { PLOEGNAAM, PLOEG } from './config.js';
 import { heeftFunctie, PLOEGEN, routeMag } from './lib/ploeg.js';
@@ -70,6 +71,8 @@ document.getElementById('ploegnaam').textContent = PLOEGNAAM;
 const ICOON = { '#/': '🏠', '#/spelers': '👥', '#/wedstrijden': '🤾', '#/trainingen': '📅', '#/import': '⬇️',
   '#/accounts': '🔑', '#/kalender': '📆', '#/app': '📲', '#/playbook': '📖', '#/mijn': '📋', '#/matchen': '🤾', '#/watcher': '📝', '#/ploegstats': '📊', '#/mijnstats': '🎯' };
 
+async function uitloggen() { log('uitgelogd'); await sb.auth.signOut(); location.hash = '#/'; }
+
 // Menubalk onderaan op de gsm: de eerste 4 links + "Meer" (de rest en uitloggen)
 function zetOnderbalk(links) {
   let balk = document.getElementById('onderbalk');
@@ -88,7 +91,7 @@ function zetOnderbalk(links) {
   const menu = document.getElementById('obMenu'), meer = document.getElementById('obMeer');
   meer.onclick = () => { menu.hidden = !menu.hidden; meer.setAttribute('aria-expanded', String(!menu.hidden)); };
   menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { menu.hidden = true; }));
-  document.getElementById('obUit').onclick = async () => { log('uitgelogd'); await sb.auth.signOut(); location.hash = '#/'; };
+  document.getElementById('obUit').onclick = uitloggen;
 }
 
 function zetNavigatie() {
@@ -111,7 +114,7 @@ function zetNavigatie() {
     plek.innerHTML = html;
     document.getElementById('seizoenKeuze').onchange = e => { kiesSeizoen(e.target.value); route(); };
   });
-  document.getElementById('uitloggen').onclick = async () => { log('uitgelogd'); await sb.auth.signOut(); location.hash = '#/'; };
+  document.getElementById('uitloggen').onclick = uitloggen;
   zetOnderbalk(wissel ? [...links, wissel] : links);
   markeerActief();
 }
@@ -332,12 +335,15 @@ function nietBevestigd(email) {
 }
 
 async function laadRol() {
-  // kan_watchen bestaat pas na update-7; zonder die kolom gewoon de rol lezen
-  // mag_testen bestaat pas na update-24, kan_watchen na update-7: telkens terugvallen op minder kolommen
-  const lees = kolommen => q(sb.from('profiles').select(kolommen).eq('id', sessie.user.id).maybeSingle());
+  // Kolommen achteraan kwamen er pas met latere SQL-updates (kan_watchen: update-7, mag_testen: update-24, ...).
+  // Ontbreekt er een, dan opnieuw proberen met een kolom minder, tot enkel "role" overblijft.
+  const KOLOMMEN = ['role', 'kan_watchen', 'mag_testen', 'naam', 'moet_ww_wijzigen'];
   let p;
   try {
-    p = await lees('role, kan_watchen, mag_testen, naam, moet_ww_wijzigen').catch(e => (isNetwerkFout(e) ? Promise.reject(e) : lees('role, kan_watchen, mag_testen, naam'))).catch(e => (isNetwerkFout(e) ? Promise.reject(e) : lees('role, kan_watchen, mag_testen'))).catch(e => (isNetwerkFout(e) ? Promise.reject(e) : lees('role, kan_watchen'))).catch(e => (isNetwerkFout(e) ? Promise.reject(e) : lees('role')));
+    for (let n = KOLOMMEN.length; ; n--) {
+      try { p = await q(sb.from('profiles').select(KOLOMMEN.slice(0, n).join(', ')).eq('id', sessie.user.id).maybeSingle()); break; }
+      catch (e) { if (n === 1 || isNetwerkFout(e)) throw e; }
+    }
     bewaarProfiel(sessie.user.id, p);
   } catch (e) {
     // Zonder verbinding: de rol van de vorige keer

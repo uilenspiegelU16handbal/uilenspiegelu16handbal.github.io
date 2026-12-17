@@ -8,8 +8,7 @@ import { sessie } from '../app.js';
 import {
   scoreUitEvents, schotStats, resultaatVerdeling, filterHelft, actieveStraffen, formatKlok, klokSeconden, telSoort, keeperStats,
 } from '../lib/live.js';
-
-const ZONE_PIJL = ['↖', '↑', '↗', '←', '•', '→', '↙', '↓', '↘'];
+import { ZONE_PIJL } from '../lib/xp.js';
 
 // van = 'live': geopend vanuit het live-scherm, terug gaat dan naar de match
 export async function statsView(matchId, van = null) {

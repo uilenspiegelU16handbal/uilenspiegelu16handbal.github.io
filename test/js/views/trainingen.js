@@ -4,7 +4,7 @@ import { toon, esc, laden, melding, vandaag } from '../ui.js';
 import { formatDatum } from '../lib/voortgang.js';
 import { STATUSSEN, volgendeStatus, aanwezigheidStats } from '../lib/aanwezig.js';
 import { doelmanStats } from '../lib/schiet.js';
-import { opSeizoen, gekozenSeizoen } from '../seizoen-keuze.js';
+import { opSeizoen } from '../seizoen-keuze.js';
 
 const NIET_KLAAR = /trainingen|aanwezigheden|schema cache/i;
 const nietKlaar = err => (NIET_KLAAR.test(err.message) ? new Error('Voer eerst supabase/update-9-balverlies-training.sql uit in Supabase.') : err);

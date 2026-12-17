@@ -2,7 +2,7 @@
 import { sb, q } from '../supabase.js';
 import { toon, esc, laden, melding, bijVerlaten } from '../ui.js';
 import { sessie } from '../app.js';
-import { AANVALLERS, NAMEN, startStap, volgendeStap, pijlenTussen, tussenStand } from '../lib/playbook.js';
+import { AANVALLERS, startStap, volgendeStap, pijlenTussen, tussenStand } from '../lib/playbook.js';
 
 const NIET_KLAAR = err => new Error(/systemen|schema cache/i.test(err.message) ? 'Voer eerst supabase/update-18-playbook.sql uit in Supabase.' : err.message);
 
@@ -18,10 +18,10 @@ const VELD = `<defs>
   <path d="M95 70 h10" class="pb-lijn"/>`;
 
 // Pijl die net voor de speler stopt (zodat de punt zichtbaar blijft)
-function pijl(p, q, soort) {
-  const d = Math.hypot(q.x - p.x, q.y - p.y) || 1, kort = 11;
-  const x2 = q.x - ((q.x - p.x) / d) * kort, y2 = q.y - ((q.y - p.y) / d) * kort;
-  const x1 = p.x + ((q.x - p.x) / d) * (soort === 'pas' ? 9 : 0), y1 = p.y + ((q.y - p.y) / d) * (soort === 'pas' ? 9 : 0);
+function pijl(van, naar, soort) {
+  const d = Math.hypot(naar.x - van.x, naar.y - van.y) || 1, kort = 11;
+  const x2 = naar.x - ((naar.x - van.x) / d) * kort, y2 = naar.y - ((naar.y - van.y) / d) * kort;
+  const x1 = van.x + ((naar.x - van.x) / d) * (soort === 'pas' ? 9 : 0), y1 = van.y + ((naar.y - van.y) / d) * (soort === 'pas' ? 9 : 0);
   return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="pb-${soort}" marker-end="url(#${soort === 'pas' ? 'pijlPas' : 'pijlLoop'})"/>`;
 }
 
@@ -224,4 +224,3 @@ export async function systeemView(id) {
   teken();
 }
 
-export { NAMEN };

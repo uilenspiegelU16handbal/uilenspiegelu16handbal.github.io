@@ -1,10 +1,9 @@
 // XP: balk voor de speler (privé) en ranglijst voor de trainer. XP wordt berekend uit de gegevens, per seizoen.
 import { sb, q } from '../supabase.js';
-import { toon, esc, laden } from '../ui.js';
+import { toon, esc, laden, melding } from '../ui.js';
 import { berekenXP, levelVan, XP } from '../lib/xp.js';
-import { opSeizoen, gekozenSeizoen } from '../seizoen-keuze.js';
-import { berekenBadges, BADGES, isDoelman } from '../lib/badges.js';
-import { melding } from '../ui.js';
+import { opSeizoen, gekozenSeizoen, seizoenLabel } from '../seizoen-keuze.js';
+import { berekenBadges, isDoelman } from '../lib/badges.js';
 
 // Schoten met de gevraagde plek (kolom bestaat pas na update-19; anders zonder)
 async function schotenQuery(filter) {
@@ -95,7 +94,7 @@ export async function xpRanglijstView() {
   toon(`<a class="terug" href="#/">← Home</a>
     <div class="paginakop"><div><h1>XP-ranglijst</h1>
       <p class="zacht">Enkel jij ziet deze ranglijst. Spelers zien enkel hun eigen level.
-        ${gekozenSeizoen() === 'alle' ? 'Alle seizoenen.' : `Seizoen ${gekozenSeizoen()}.`}</p></div></div>
+        ${seizoenLabel()}.</p></div></div>
     <section class="kaart">
       ${lijst.map(({ s, r, l, badges }, i) => `<div class="rang-rij xp-rij">
         <span class="rang-nr">${medaille(i)}</span>

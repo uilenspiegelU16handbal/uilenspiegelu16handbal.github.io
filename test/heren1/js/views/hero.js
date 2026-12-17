@@ -3,7 +3,7 @@ import { sb, q } from '../supabase.js';
 import { esc, melding } from '../ui.js';
 import { PLOEGNAAM, PLOEG } from '../config.js';
 import { ploegFotoUrl, uploadPloegFoto } from '../foto.js';
-import { gekozenSeizoen, opSeizoen } from '../seizoen-keuze.js';
+import { seizoenLabel, opSeizoen } from '../seizoen-keuze.js';
 
 // Officiële ploegfoto die met de site meekomt; een foto die de trainer uploadt krijgt voorrang
 const STANDAARD_FOTO = PLOEG.standaardFoto;
@@ -28,14 +28,13 @@ export async function heroHtml({ groet, trainer = false }) {
   const w = gespeeld.filter(m => m.score_voor > m.score_tegen).length;
   const g = gespeeld.filter(m => m.score_voor === m.score_tegen).length;
   const v = gespeeld.filter(m => m.score_voor < m.score_tegen).length;
-  const seizoen = gekozenSeizoen() === 'alle' ? 'Alle seizoenen' : `Seizoen ${gekozenSeizoen()}`;
 
   return `<section class="held ${foto ? 'met-foto' : ''}" ${foto ? `style="--ploegfoto:url('${esc(foto)}')"` : ''}>
     ${VELDLIJNEN}
     <p class="held-groet">${groet}</p>
     <div class="held-tekst">
       <h1>${esc(PLOEGNAAM)}</h1>
-      <p class="held-seizoen">${seizoen}</p>
+      <p class="held-seizoen">${seizoenLabel()}</p>
       ${gespeeld.length ? `<p class="balans"><span><b>${w}</b> gewonnen</span><span><b>${g}</b> gelijk</span><span><b>${v}</b> verloren</span></p>` : ''}
     </div>
     ${eigenFoto || !STANDAARD_CREDIT ? '' : `<p class="held-credit">📷 ${esc(STANDAARD_CREDIT)}</p>`}
@@ -52,8 +51,9 @@ export function koppelHero(herlaad) {
   bestand.onchange = async () => {
     const file = bestand.files[0];
     if (!file) return;
+    const tekst = knop.textContent;
     knop.disabled = true; knop.textContent = 'Uploaden…';
     try { await uploadPloegFoto(file); melding('Ploegfoto opgeslagen'); herlaad(); }
-    catch (err) { melding(err.message, 'fout'); knop.disabled = false; knop.textContent = 'Ploegfoto toevoegen'; }
+    catch (err) { melding(err.message, 'fout'); knop.disabled = false; knop.textContent = tekst; }
   };
 }

@@ -11,8 +11,7 @@ import {
 } from '../lib/live.js';
 import { sessie } from '../app.js';
 import { leesKlok, bewaarKlok, lokaleEvents, haalVanServer, voegToe, verwijder, synchroniseer, wachtend } from '../live-opslag.js';
-
-const ZONE_PIJL = ['↖', '↑', '↗', '←', '•', '→', '↙', '↓', '↘'];
+import { ZONE_PIJL } from '../lib/xp.js';
 
 export async function liveView(matchId) {
   laden();
@@ -286,7 +285,6 @@ export async function liveView(matchId) {
   // Simpel: enkel wie; uitgebreid: wie, van waar en waar in het doel
   document.getElementById('kGoal')?.addEventListener('click', () => (simpel ? snelSchot('goal') : schotFlow('goal')));
   document.getElementById('kMis')?.addEventListener('click', () => (simpel ? snelSchot('mis') : schotFlow('mis')));
-  // Time-out: noteren en de klok stilzetten
   // Time-out: 1 minuut aftellen, daarna een grote knop om de klok te hervatten.
   // Het begin wordt bewaard, zodat het aftellen doorloopt als de pagina herladen wordt.
   const TO_SLEUTEL = `timeout-${matchId}`, TO_DUUR = 60;

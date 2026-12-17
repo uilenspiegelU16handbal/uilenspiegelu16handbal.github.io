@@ -1,3 +1,4 @@
+// Trainer: de vaardigheden die in elk rapport een score krijgen (naam en volgorde).
 import { sb, q } from '../supabase.js';
 import { toon, esc, laden, melding } from '../ui.js';
 

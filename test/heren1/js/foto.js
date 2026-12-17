@@ -18,7 +18,6 @@ export async function fotoUrls(ids) {
   } catch { return {}; }
 }
 
-// Foto bijsnijden in een verhouding en verkleinen tot doelbreedte (jpg)
 // Witte kader rond een foto opsporen op een verkleinde kopie, en terugrekenen naar de echte foto
 function regioZonderRand(bron) {
   const kb = 300, kh = Math.max(1, Math.round((300 * bron.height) / bron.width));
@@ -35,6 +34,7 @@ function regioZonderRand(bron) {
   return { x, y, b: Math.max(1, Math.floor(r.b * s) - 2 * marge), h: Math.max(1, Math.floor(r.h * s) - 2 * marge) };
 }
 
+// Foto bijsnijden in een verhouding en verkleinen tot doelbreedte (jpg)
 async function naarJpg(file, verhouding, doelBreedte, { randWeg = false } = {}) {
   const bron = await createImageBitmap(file).catch(() => null);
   if (!bron) throw new Error('Deze foto kan niet gelezen worden. Probeer een JPG of PNG.');
@@ -98,18 +98,18 @@ export function fotoKnoppenHtml(heeftFoto) {
 }
 
 // ---------- Ploegfoto (breedbeeld, voor de startpagina) ----------
-const PLOEG = 'ploeg.jpg';
+const PLOEGFOTO = 'ploeg.jpg';
 
 export async function ploegFotoUrl() {
   try {
-    const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(PLOEG, 3600);
+    const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(PLOEGFOTO, 3600);
     return error ? null : data?.signedUrl ?? null;
   } catch { return null; }
 }
 
 export async function uploadPloegFoto(file) {
   const blob = await verwerkPloegFoto(file);
-  const { error } = await sb.storage.from(BUCKET).upload(PLOEG, blob, { upsert: true, contentType: 'image/jpeg' });
+  const { error } = await sb.storage.from(BUCKET).upload(PLOEGFOTO, blob, { upsert: true, contentType: 'image/jpeg' });
   if (error) throw new Error(/bucket not found/i.test(error.message)
     ? 'De fotomap bestaat nog niet. Voer eerst update-4-fotos.sql uit in Supabase.' : error.message);
 }

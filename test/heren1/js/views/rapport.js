@@ -1,6 +1,8 @@
+// Trainer: rapport van een speler maken of bewerken (tekst + score 1-5 per vaardigheid).
 import { sb, q } from '../supabase.js';
 import { toon, esc, laden, melding, vandaag } from '../ui.js';
 
+// Betekenis van score 1-5 (index 0 blijft leeg)
 export const SCHAAL = ['', 'Moet nog veel groeien', 'Op weg', 'Goed', 'Sterk', 'Uitstekend'];
 
 export function scoreKiezerHtml(skills, scoreVan) {

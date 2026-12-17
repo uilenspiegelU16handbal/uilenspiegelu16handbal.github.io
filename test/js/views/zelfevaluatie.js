@@ -18,7 +18,7 @@ export async function zelfevaluatieView(id) {
   }
   const huidige = Object.fromEntries(evaluatie.self_report_scores.map(s => [s.skill_id, s.score]));
 
-  toon(`<a class="terug" href="#/mijn">← Mijn progressie</a>
+  toon(`<a class="terug" href="#/mijn">← Mijn rapport</a>
     <section class="kaart">
       <h1>${id ? 'Zelfevaluatie bewerken' : 'Zelfevaluatie'}</h1>
       <p class="zacht">Hoe vind jij zelf dat het gaat? Wees eerlijk, je trainer ziet dit en kan het vergelijken met zijn rapport.</p>

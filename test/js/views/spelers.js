@@ -1,9 +1,10 @@
+// Trainer: lijst van alle spelers, speler toevoegen of een hele lijst importeren.
 import { sb, q } from '../supabase.js';
 import { toon, esc, laden, melding, vandaag, bijVerlaten } from '../ui.js';
 import { parseSpelersTekst, normaliseer } from '../lib/importeer.js';
 import { leesPosities, positieVakjesHtml, koppelPositieVakjes } from '../lib/posities.js';
 import { fotoUrls, avatarHtml } from '../foto.js';
-import { opSeizoen, gekozenSeizoen } from '../seizoen-keuze.js';
+import { opSeizoen } from '../seizoen-keuze.js';
 import { log } from '../logboek.js';
 import { PLOEG } from '../config.js';
 import { heeftFunctie } from '../lib/ploeg.js';

@@ -1,6 +1,6 @@
 // Startscherm van de matchwatcher: wedstrijd kiezen of aanmaken, dan live ingeven.
 import { sb, q } from '../supabase.js';
-import { toon, esc, laden, melding, vandaag, naamNV } from '../ui.js';
+import { toon, laden, melding, vandaag, naamNV } from '../ui.js';
 import { formatDatum } from '../lib/voortgang.js';
 import { lokaleDatum } from '../lib/datum.js';
 

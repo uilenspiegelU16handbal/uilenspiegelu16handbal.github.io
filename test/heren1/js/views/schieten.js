@@ -7,9 +7,8 @@ import { maakOpslag } from '../opslag.js';
 import { VELDPOSITIES, positieNaam, schotStats } from '../lib/live.js';
 import { alsSchoten, doelmanStats } from '../lib/schiet.js';
 import { log } from '../logboek.js';
-import { kiesUitdaging, xpVoorSchot, ZONE_NAMEN } from '../lib/xp.js';
+import { kiesUitdaging, xpVoorSchot, ZONE_NAMEN, ZONE_PIJL } from '../lib/xp.js';
 
-const ZONE_PIJL = ['↖', '↑', '↗', '←', '•', '→', '↙', '↓', '↘'];
 const perDag = (query, scope) => { const [pid, datum] = scope.split('|'); return query.eq('player_id', pid).eq('datum', datum); };
 const schotOpslag = maakOpslag({ tabel: 'training_schoten', voorvoegsel: 'schiet', filter: perDag, optioneel: ['uitdaging_zone'] });
 const sessieOpslag = maakOpslag({ tabel: 'schiet_sessies', voorvoegsel: 'sessie', filter: perDag });

@@ -1,3 +1,4 @@
+// Trainer: pagina van één speler, met gegevens bewerken, account ontkoppelen en verwijderen.
 import { sb, q } from '../supabase.js';
 import { toon, laden, melding, esc } from '../ui.js';
 import { laadSpelerData, renderOverzicht } from './overzicht.js';

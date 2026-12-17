@@ -2,7 +2,6 @@
 // Looplijnen en passen worden afgeleid uit het verschil tussen twee stappen (zonder DOM, testbaar).
 
 export const AANVALLERS = ['LH', 'LO', 'MO', 'RO', 'RH', 'CIR'];
-export const NAMEN = { LH: 'Linkerhoek', LO: 'Linkeropbouw', MO: 'Midden', RO: 'Rechteropbouw', RH: 'Rechterhoek', CIR: 'Cirkel' };
 
 // Coördinaten in een vlak van 200 × 200: doel bovenaan in het midden (x 100, y 0)
 const BEGIN = { LH: { x: 14, y: 22 }, LO: { x: 50, y: 92 }, MO: { x: 100, y: 112 }, RO: { x: 150, y: 92 }, RH: { x: 186, y: 22 }, CIR: { x: 100, y: 50 } };

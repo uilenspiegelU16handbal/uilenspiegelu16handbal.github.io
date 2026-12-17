@@ -7,9 +7,8 @@ import { formatDatum } from '../lib/voortgang.js';
 import { schotStats, keeperStats } from '../lib/live.js';
 import { isDoelman } from '../lib/badges.js';
 import { schotenHtml } from './overzicht.js';
-import { opSeizoen, gekozenSeizoen } from '../seizoen-keuze.js';
-
-const ZONE_PIJL = ['↖', '↑', '↗', '←', '•', '→', '↙', '↓', '↘'];
+import { opSeizoen, seizoenLabel } from '../seizoen-keuze.js';
+import { ZONE_PIJL } from '../lib/xp.js';
 
 // Ons doel vanuit de keeper: per vak gestopt / op doel
 function keeperDoelkaart(ev) {
@@ -43,7 +42,6 @@ export async function mijnStatsView() {
   const k = keeperStats(keeperEv).find(r => r.player_id === speler.id);
   const doelman = isDoelman(speler) || keeperEv.length > 0;
   const clubeeGoals = mijnGoals.reduce((t, g) => t + (g.aantal || 0), 0);
-  const seizoen = gekozenSeizoen() === 'alle' ? 'Alle seizoenen' : `Seizoen ${gekozenSeizoen()}`;
 
   // Per match: Clubee-goals en/of live schoten (of keeper-acties)
   const perMatch = matches.filter(m => inSeizoen.has(m.id)).map(m => {
@@ -56,7 +54,7 @@ export async function mijnStatsView() {
   }).filter(Boolean);
 
   toon(`<a class="terug" href="#/">← Home</a>
-    <div class="paginakop"><div><h1>Mijn stats</h1><p class="zacht">${esc(speler.naam)} · ${seizoen}</p></div></div>
+    <div class="paginakop"><div><h1>Mijn stats</h1><p class="zacht">${esc(speler.naam)} · ${seizoenLabel()}</p></div></div>
     <div class="stats">
       <div class="stat"><div class="titel">Goals (officieel)</div><div class="waarde">${clubeeGoals}</div><small class="zacht">${mijnGoals.length} matchen</small></div>
       <div class="stat"><div class="titel">Live: raak</div><div class="waarde ok-kleur">${st.pct != null ? `${st.pct}%` : '–'}</div><small class="zacht">${st.goals} op ${st.schoten} schoten</small></div>

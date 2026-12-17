@@ -3,7 +3,7 @@ import { sb, q } from '../supabase.js';
 import { toon, esc, laden } from '../ui.js';
 import { VELDPOSITIES } from '../lib/live.js';
 import { rangschikSchutters, rangschikDoelmannen } from '../lib/schiet.js';
-import { opSeizoen, gekozenSeizoen } from '../seizoen-keuze.js';
+import { opSeizoen, seizoenLabel } from '../seizoen-keuze.js';
 
 export async function schietStatsView() {
   laden();
@@ -18,7 +18,7 @@ export async function schietStatsView() {
 
   toon(`<a class="terug" href="#/">← Home</a>
     <div class="paginakop"><div><h1>Schiettraining-stats</h1>
-      <p class="zacht">${rijen.length} schoten genoteerd (${gekozenSeizoen() === 'alle' ? 'alle seizoenen' : 'seizoen ' + gekozenSeizoen()}). Van beste naar slechtste.</p></div></div>
+      <p class="zacht">${rijen.length} schoten genoteerd (${seizoenLabel().toLowerCase()}). Van beste naar slechtste.</p></div></div>
     <div class="tabs" id="tabs" style="margin-bottom:1rem">
       <button data-tab="spelers" class="actief">👟 Spelers</button><button data-tab="doelmannen">🧤 Doelmannen</button>
     </div>

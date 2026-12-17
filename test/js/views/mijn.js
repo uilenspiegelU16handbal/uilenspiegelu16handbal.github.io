@@ -1,3 +1,4 @@
+// Speler: eigen rapporten, XP en badges. Nog geen speler gekoppeld? Dan eerst "Wie ben jij?".
 import { sb, q } from '../supabase.js';
 import { toon, laden, esc, melding } from '../ui.js';
 import { sessie } from '../app.js';

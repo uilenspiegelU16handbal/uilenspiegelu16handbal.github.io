@@ -1,10 +1,10 @@
 // Speler: zijn cijfers per wedstrijd (Clubee + live schoten).
 import { sb, q } from '../supabase.js';
-import { toon, esc, laden, naamNV } from '../ui.js';
+import { toon, laden, naamNV } from '../ui.js';
 import { sessie } from '../app.js';
 import { formatDatum } from '../lib/voortgang.js';
 import { perMatchOverzicht } from '../lib/live.js';
-import { opSeizoen, gekozenSeizoen } from '../seizoen-keuze.js';
+import { opSeizoen } from '../seizoen-keuze.js';
 import { klassementHtml } from './klassement.js';
 
 export async function mijnMatchenView() {

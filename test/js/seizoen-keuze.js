@@ -8,6 +8,9 @@ const SLEUTEL = 'seizoen';
 export const gekozenSeizoen = () => localStorage.getItem(SLEUTEL) || seizoenVan(vandaag());
 export const kiesSeizoen = s => localStorage.setItem(SLEUTEL, s);
 
+// "Seizoen 2026-27" of "Alle seizoenen", zoals bovenaan de pagina's
+export const seizoenLabel = () => (gekozenSeizoen() === ALLE ? 'Alle seizoenen' : `Seizoen ${gekozenSeizoen()}`);
+
 // Lijst filteren op het gekozen seizoen; datumVan haalt de datum uit een rij
 export const opSeizoen = (lijst, datumVan) => {
   const s = gekozenSeizoen();

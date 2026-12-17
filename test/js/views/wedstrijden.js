@@ -1,3 +1,4 @@
+// Trainer: lijst van wedstrijden, en per wedstrijd de goals invullen + samenvatting van het live volgen.
 import { sb, q } from '../supabase.js';
 import { toon, esc, laden, melding, vandaag, naamNV } from '../ui.js';
 import { formatDatum } from '../lib/voortgang.js';
@@ -6,7 +7,7 @@ import { compTag } from '../comp-tag.js';
 import { PLOEG } from '../config.js';
 import { heeftFunctie } from '../lib/ploeg.js';
 import { klassementHtml } from './klassement.js';
-import { opSeizoen, gekozenSeizoen } from '../seizoen-keuze.js';
+import { opSeizoen } from '../seizoen-keuze.js';
 
 export async function wedstrijdenView() {
   laden();
@@ -129,13 +130,15 @@ function liveSamenvatting(events, spelers, goals) {
     return `<tr><td>${esc(s.rugnummer ?? '')}</td><td>${esc(s.naam)}</td><td>${st.goals}/${st.schoten}</td>
       <td>${st.pct ?? '–'}${st.pct != null ? '%' : ''}</td><td>${verlies || ''}</td><td>${straf || ''}</td></tr>`;
   }).join('');
+  const balverlies = events.filter(e => e.soort === 'balverlies');
+  const zonderSpeler = balverlies.filter(e => !e.player_id).length;
   const keepers = keeperStats(events).filter(k => k.reddingen || k.player_id);
   const keeperHtml = keepers.length ? `<p><b>🧤 Keepers:</b> ${keepers.map(k =>
     `${esc(k.player_id ? naam(k.player_id) : 'onbekend')} ${k.reddingen} redding(en) op ${k.schoten} schoten${k.pct != null ? ` (${k.pct}%)` : ''}`).join(' · ')}</p>` : '';
   return `<section class="kaart">
     <h2>Live ingegeven: ${score.voor} – ${score.tegen}</h2>
     ${keeperHtml}
-    ${(n => n ? `<p><b>Balverlies:</b> ${events.filter(e => e.soort === 'balverlies').length} in totaal${n < events.filter(e => e.soort === 'balverlies').length ? ` (${n} zonder speler)` : ''}</p>` : '')(events.filter(e => e.soort === 'balverlies' && !e.player_id).length)}
+    ${zonderSpeler ? `<p><b>Balverlies:</b> ${balverlies.length} in totaal${zonderSpeler < balverlies.length ? ` (${zonderSpeler} zonder speler)` : ''}</p>` : ''}
     ${goals.length && verschil.length ? `<p class="rood">Verschil met Clubee (officieel): ${verschil.map(v =>
       `${esc(naam(v.player_id))} live ${v.live}, Clubee ${v.clubee}`).join(' · ')}</p>` : ''}
     <table class="tabel"><thead><tr><th>#</th><th>Speler</th><th>Goals/schoten</th><th>%</th><th>Balverlies</th><th>2 min</th></tr></thead>

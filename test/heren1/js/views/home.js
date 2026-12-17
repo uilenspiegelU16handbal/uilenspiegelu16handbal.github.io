@@ -1,6 +1,6 @@
 // Startpagina: elke persoon ziet zijn eigen taken.
 import { sb, q } from '../supabase.js';
-import { toon, esc, laden, melding, naamNV } from '../ui.js';
+import { toon, esc, laden, melding, naamNV, vandaag } from '../ui.js';
 import { sessie } from '../app.js';
 import { formatDatum } from '../lib/voortgang.js';
 import { laadMatchenVanVandaag, matchStartHtml, koppelMatchStart } from './matchstart.js';
@@ -14,8 +14,7 @@ import { volgendeMatch } from '../lib/kalender.js';
 import { compTag } from '../comp-tag.js';
 import { VELD7 } from '../lib/opstelling.js';
 import { xpVanSpeler, xpKaartHtml, meldNieuweBadges } from './xp.js';
-import { vandaag } from '../ui.js';
-import { opSeizoen, gekozenSeizoen } from '../seizoen-keuze.js';
+import { opSeizoen } from '../seizoen-keuze.js';
 import { PLOEG } from '../config.js';
 import { routeMag, heeftFunctie } from '../lib/ploeg.js';
 
