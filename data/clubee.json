@@ -2872,18 +2872,6 @@
    "competitie": "VHV"
   },
   {
-   "clubee_id": 3054141,
-   "datum": "2027-01-30",
-   "uur": "15:00",
-   "status": "gepland",
-   "thuis": "Uilenspiegel U16 VHV R (U16 M)",
-   "uit": "Lebbeke U16 VHV R (U16 M)",
-   "score_thuis": null,
-   "score_uit": null,
-   "ploeg": "Uilenspiegel U16 VHV R",
-   "competitie": "Regionaal"
-  },
-  {
    "clubee_id": 3054984,
    "datum": "2027-01-30",
    "uur": "10:00",
@@ -2933,8 +2921,8 @@
   },
   {
    "clubee_id": 3054987,
-   "datum": "2027-02-20",
-   "uur": "15:30",
+   "datum": "2027-02-21",
+   "uur": "17:30",
    "status": "gepland",
    "thuis": "Uilenspiegel U16 VHV Q (U16 M)",
    "uit": "P. Kortessem U16 VHV Q (U16 M)",
@@ -2990,6 +2978,18 @@
    "score_uit": null,
    "ploeg": "Uilenspiegel U16 VHV Q",
    "competitie": "VHV"
+  },
+  {
+   "clubee_id": 3054141,
+   "datum": "2027-04-17",
+   "uur": "14:00",
+   "status": "gepland",
+   "thuis": "Uilenspiegel U16 VHV R (U16 M)",
+   "uit": "Lebbeke U16 VHV R (U16 M)",
+   "score_thuis": null,
+   "score_uit": null,
+   "ploeg": "Uilenspiegel U16 VHV R",
+   "competitie": "Regionaal"
   },
   {
    "clubee_id": 3054156,
@@ -3236,5 +3236,5 @@
    "url": "https://www.clubee.com/handballbelgium/standings-371073v4/leagues/18719/seasons/220"
   }
  ],
- "bijgewerkt": "2026-12-22T13:46:11.468Z"
+ "bijgewerkt": "2026-12-28T16:00:51.573Z"
 }
